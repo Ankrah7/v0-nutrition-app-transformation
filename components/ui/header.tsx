@@ -3,33 +3,58 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { Menu, X, ExternalLink, LayoutDashboard, Search, Shield, ShoppingCart, MessageCircle } from "lucide-react"
-import { useCart } from "@/contexts/cart-context"
+import { usePathname } from "next/navigation"
+import { Menu, X, ExternalLink, LayoutDashboard, Search, Shield, MessageCircle } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import type { User } from "@supabase/supabase-js"
 import UserProfileDropdown from "@/components/ui/UserProfileDropdown"
 import { ThemeToggle } from "@/components/ui/theme-toggle"
 import { SearchDialog } from "@/components/ui/search-dialog"
+import { Button } from "@/components/ui/button"
+
+const navLinkClass =
+  "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground xl:px-3"
+
+const mealLinks = [
+  { href: "/meal-planner", label: "Planner" },
+  { href: "/grocery-list", label: "Grocery" },
+]
+
+const publicLinks = [
+  { href: "/recipes", label: "Recipes" },
+  { href: "/learn", label: "Learn" },
+]
 
 export function Header() {
+  const pathname = usePathname()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [user, setUser] = useState<User | null>(null)
+  const [authReady, setAuthReady] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
   const [isProfileOpen, setIsProfileOpen] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const supabase = createClient()
-  const { itemCount } = useCart()
+
+  const isMinimalChrome = pathname?.startsWith("/auth") || pathname?.startsWith("/onboarding")
+
+  useEffect(() => {
+    setIsMenuOpen(false)
+  }, [pathname])
 
   useEffect(() => {
     const getUser = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
-      setUser(user)
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser()
+        setUser(user)
 
-      if (user) {
-        const { data: profile } = await supabase.from("user_profiles").select("is_admin").eq("id", user.id).single()
-        setIsAdmin(profile?.is_admin || false)
+        if (user) {
+          const { data: profile } = await supabase.from("user_profiles").select("is_admin").eq("id", user.id).single()
+          setIsAdmin(profile?.is_admin || false)
+        }
+      } finally {
+        setAuthReady(true)
       }
     }
     getUser()
@@ -44,200 +69,205 @@ export function Header() {
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [supabase])
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
+  if (isMinimalChrome) {
+    return null
   }
 
+  const closeMenu = () => setIsMenuOpen(false)
+
   return (
-    <header className="sticky top-0 z-50 glass border-b border-green-100/50 shadow-soft dark:border-green-900/50 dark:bg-background/80">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
       <div className="container-responsive">
-        <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20">
-          <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full blur-lg opacity-30 group-hover:opacity-50 transition-opacity"></div>
-              <div className="relative w-8 h-8 sm:w-10 sm:h-10 group-hover:scale-110 transition-transform">
-                <Image src="/logo.png" alt="VitaVege Logo" fill className="object-contain drop-shadow-lg" />
-              </div>
-            </div>
-            <span className="font-bold text-lg sm:text-xl gradient-text">VitaVege</span>
+        <div className="flex h-16 items-center justify-between lg:h-20">
+          <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="VitaVege home">
+            <span className="relative h-9 w-9 sm:h-10 sm:w-10">
+              <Image src="/logo.png" alt="" fill className="object-contain" priority />
+            </span>
+            <span className="text-lg font-bold tracking-tight text-foreground sm:text-xl">VitaVege</span>
           </Link>
 
-          {/* Desktop Navigation - reduced padding for tighter fit */}
-          <nav className="hidden lg:flex items-center space-x-0.5 xl:space-x-1">
-            <Link
-              href="/dashboard"
-              className="px-2 xl:px-3 py-2 text-sm font-medium text-green-700 dark:text-green-300 hover:text-green-900 dark:hover:text-green-100 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-1"
-            >
-              <LayoutDashboard className="h-4 w-4" />
-              <span className="hidden xl:inline">Dashboard</span>
+          <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
+            {user && (
+              <Link href="/dashboard" className={navLinkClass}>
+                <LayoutDashboard className="h-4 w-4" />
+                <span className="hidden xl:inline">Dashboard</span>
+              </Link>
+            )}
+            <Link href="/vitavege-kitchen" className={navLinkClass}>
+              Kitchen
             </Link>
-            {[
-              { href: "/vitavege-kitchen", label: "Order" },
-              { href: "/meal-planner", label: "Planner" },
-              { href: "/grocery-list", label: "Grocery" },
-              { href: "/learn", label: "Learn" },
-              { href: "/account", label: "Account" },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="px-2 xl:px-3 py-2 text-sm font-medium text-green-700 dark:text-green-300 hover:text-green-900 dark:hover:text-green-100 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl transition-all duration-300 hover:scale-105"
-              >
+            {user &&
+              mealLinks.map((item) => (
+                <Link key={item.href} href={item.href} className={navLinkClass}>
+                  {item.label}
+                </Link>
+              ))}
+            {publicLinks.map((item) => (
+              <Link key={item.href} href={item.href} className={navLinkClass}>
                 {item.label}
               </Link>
             ))}
+            {user && (
+              <Link href="/account" className={navLinkClass}>
+                Account
+              </Link>
+            )}
             {isAdmin && (
-              <Link
-                href="/admin"
-                className="px-2 xl:px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100 hover:bg-amber-50 dark:hover:bg-amber-900/50 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-1"
-              >
+              <Link href="/admin" className={navLinkClass}>
                 <Shield className="h-4 w-4" />
                 <span className="hidden xl:inline">Admin</span>
               </Link>
             )}
             <a
-              href="https://companion.vitavegehealth.org/recipes"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2 xl:px-3 py-2 text-sm font-medium text-green-700 dark:text-green-300 hover:text-green-900 dark:hover:text-green-100 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-1 group"
-            >
-              Recipes
-              <ExternalLink className="h-3 w-3 group-hover:scale-110 transition-transform" />
-            </a>
-            <a
               href="https://vitavegehealth.org/shop/"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2 xl:px-3 py-2 text-sm font-medium text-green-700 dark:text-green-300 hover:text-green-900 dark:hover:text-green-100 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl transition-all duration-300 hover:scale-105 flex items-center gap-1 group"
+              className={navLinkClass}
             >
               Shop
-              <ExternalLink className="h-3 w-3 group-hover:scale-110 transition-transform" />
+              <ExternalLink className="h-3 w-3" />
             </a>
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2">
+          <div className="hidden items-center gap-1.5 lg:flex">
             <button
+              type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="p-2 rounded-xl text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 transition-all duration-300 flex items-center gap-2"
+              aria-label="Search recipes and pages"
+              className="flex items-center gap-2 rounded-lg p-2 text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
             >
               <Search className="h-5 w-5" />
-              <span className="text-sm text-green-500 hidden xl:inline">⌘K</span>
+              <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground xl:inline">
+                Ctrl K
+              </kbd>
             </button>
 
-            {/* Cart Icon */}
-            {/*<Link
-              href="/shop"
-              className="relative p-2 rounded-xl text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 transition-all duration-300"
-            >
-              <ShoppingCart className="h-5 w-5" />
-              {itemCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-emerald-600 text-white text-[10px] font-bold rounded-full h-4 w-4 flex items-center justify-center">
-                  {itemCount > 9 ? "9+" : itemCount}
-                </span>
-              )}
-            </Link>*/}
-
-            {/* AI Chat Icon */}
             <Link
               href="/ai-chat"
-              className="p-2 rounded-xl text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 transition-all duration-300"
+              aria-label="Open AI chat assistant"
+              className="rounded-lg p-2 text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
             >
               <MessageCircle className="h-5 w-5" />
             </Link>
 
             <ThemeToggle />
-            {user ? (
-              <UserProfileDropdown
-                user={user}
-                supabase={supabase}
-                setIsProfileOpen={setIsProfileOpen}
-                isProfileOpen={isProfileOpen}
-              />
-            ) : (
-              <Link
-                href="/auth/signup"
-                className="px-4 xl:px-6 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-medium transition-all duration-300 text-sm"
-              >
-                Sign In
-              </Link>
-            )}
+
+            {authReady &&
+              (user ? (
+                <UserProfileDropdown
+                  user={user}
+                  supabase={supabase}
+                  setIsProfileOpen={setIsProfileOpen}
+                  isProfileOpen={isProfileOpen}
+                />
+              ) : (
+                <div className="ml-1 flex items-center gap-1.5">
+                  <Button asChild variant="ghost" size="sm" className="h-9 px-3">
+                    <Link href="/auth/login">Sign in</Link>
+                  </Button>
+                  <Button asChild size="sm" className="h-9 px-4">
+                    <Link href="/auth/signup">Get started</Link>
+                  </Button>
+                </div>
+              ))}
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="lg:hidden flex items-center gap-2">
+          <div className="flex items-center gap-1 lg:hidden">
             <button
+              type="button"
               onClick={() => setIsSearchOpen(true)}
-              className="p-3 rounded-xl text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 transition-all duration-300"
+              aria-label="Search recipes and pages"
+              className="rounded-lg p-2.5 text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
             >
               <Search className="h-5 w-5" />
             </button>
             <ThemeToggle />
             <button
-              onClick={toggleMenu}
-              className="p-3 rounded-xl text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 focus:outline-none mobile-btn transition-all duration-300 hover:scale-105"
-              aria-label="Toggle menu"
+              type="button"
+              onClick={() => setIsMenuOpen((open) => !open)}
+              className="rounded-lg p-2.5 text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
+              aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMenuOpen}
+              aria-controls="mobile-nav"
             >
               {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
         {isMenuOpen && (
-          <div className="lg:hidden py-4 space-y-2 border-t border-green-100/50 dark:border-green-900/50 glass-green dark:bg-background/80 backdrop-blur-xl animate-slide-up">
-            <Link
-              href="/dashboard"
-              className="block px-4 py-3 text-base font-medium text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl mobile-btn transition-all duration-300 flex items-center gap-2"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              <LayoutDashboard className="h-5 w-5" />
-              Dashboard
+          <nav
+            id="mobile-nav"
+            aria-label="Mobile navigation"
+            className="space-y-1 border-t border-border bg-background py-4 lg:hidden"
+          >
+            {user && (
+              <Link href="/dashboard" onClick={closeMenu} className={`${navLinkClass} px-3 py-3 text-base`}>
+                <LayoutDashboard className="h-5 w-5" />
+                Dashboard
+              </Link>
+            )}
+            <Link href="/vitavege-kitchen" onClick={closeMenu} className={`${navLinkClass} px-3 py-3 text-base`}>
+              Kitchen
             </Link>
-            {[
-              { href: "/vitavege-kitchen", label: "Order Meal" },
-              { href: "/meal-planner", label: "Meal Planner" },
-              { href: "/grocery-list", label: "Grocery List" },
-              { href: "/learn", label: "Learn" },
-              { href: "/account", label: "Account" },
-            ].map((item) => (
+            {user &&
+              mealLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={closeMenu}
+                  className={`${navLinkClass} px-3 py-3 text-base`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            {publicLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="block px-4 py-3 text-base font-medium text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl mobile-btn transition-all duration-300"
-                onClick={() => setIsMenuOpen(false)}
+                onClick={closeMenu}
+                className={`${navLinkClass} px-3 py-3 text-base`}
               >
                 {item.label}
               </Link>
             ))}
+            {user && (
+              <Link href="/account" onClick={closeMenu} className={`${navLinkClass} px-3 py-3 text-base`}>
+                Account
+              </Link>
+            )}
             {isAdmin && (
-              <Link
-                href="/admin"
-                className="block px-4 py-3 text-base font-medium text-amber-700 dark:text-amber-300 hover:text-amber-900 hover:bg-amber-50 dark:hover:bg-amber-900/50 rounded-xl flex items-center gap-2 mobile-btn transition-all duration-300"
-                onClick={() => setIsMenuOpen(false)}
-              >
+              <Link href="/admin" onClick={closeMenu} className={`${navLinkClass} px-3 py-3 text-base`}>
                 <Shield className="h-5 w-5" />
-                Admin Panel
+                Admin
               </Link>
             )}
             <a
-              href="https://companion.vitavegehealth.org/recipes"
+              href="https://vitavegehealth.org/shop/"
               target="_blank"
               rel="noopener noreferrer"
-              className="block px-4 py-3 text-base font-medium text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl flex items-center gap-2 mobile-btn transition-all duration-300"
-              onClick={() => setIsMenuOpen(false)}
+              onClick={closeMenu}
+              className={`${navLinkClass} px-3 py-3 text-base`}
             >
-              Recipes <ExternalLink className="h-4 w-4" />
+              Shop
+              <ExternalLink className="h-4 w-4" />
             </a>
-            {/*<a
-              href="https://vitavegeservices.com/shop/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="block px-4 py-3 text-base font-medium text-green-700 dark:text-green-300 hover:text-green-900 hover:bg-green-50 dark:hover:bg-green-900/50 rounded-xl flex items-center gap-2 mobile-btn transition-all duration-300"
-              onClick={() => setIsMenuOpen(false)}
-            >
-              Shop <ExternalLink className="h-4 w-4" />
-            </a>*/}
-          </div>
+
+            {authReady && !user && (
+              <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
+                <Button asChild variant="outline">
+                  <Link href="/auth/login" onClick={closeMenu}>
+                    Sign in
+                  </Link>
+                </Button>
+                <Button asChild>
+                  <Link href="/auth/signup" onClick={closeMenu}>
+                    Get started
+                  </Link>
+                </Button>
+              </div>
+            )}
+          </nav>
         )}
       </div>
 

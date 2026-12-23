@@ -1,23 +1,19 @@
+"use client"
+
 import Link from "next/link"
 import Image from "next/image"
-import { Instagram, Youtube, ShoppingBag, Globe, ExternalLink, Heart, Leaf } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { Instagram, Youtube, ShoppingBag, Globe, ExternalLink, Leaf } from "lucide-react"
 
 export function Footer() {
+  const pathname = usePathname()
+
+  if (pathname?.startsWith("/auth") || pathname?.startsWith("/onboarding")) {
+    return null
+  }
+
   return (
     <footer className="gradient-primary text-white relative overflow-hidden">
-      {/* Decorative elements */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-10 left-10 w-32 h-32 bg-white rounded-full blur-2xl animate-float"></div>
-        <div
-          className="absolute bottom-20 right-20 w-24 h-24 bg-white rounded-full blur-xl animate-float"
-          style={{ animationDelay: "3s" }}
-        ></div>
-        <div
-          className="absolute top-1/2 left-1/3 w-40 h-40 bg-white rounded-full blur-3xl animate-float"
-          style={{ animationDelay: "1.5s" }}
-        ></div>
-      </div>
-
       <div className="container-responsive relative z-10 pt-12 sm:pt-16 pb-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 mb-10 sm:mb-12">
           <div className="space-y-4 sm:space-y-6 sm:col-span-2 lg:col-span-1">
@@ -41,11 +37,9 @@ export function Footer() {
                 </p>
               </div>
             </div>
-            <p className="text-green-50 text-sm sm:text-base leading-relaxed max-w-sm"></p>
-            <div className="flex items-center gap-2 text-green-100">
-              <Heart className="h-4 w-4 text-red-300" />
-              <span className="text-sm font-medium"></span>
-            </div>
+            <p className="text-green-50 text-sm sm:text-base leading-relaxed max-w-sm">
+              Plant-based tools, recipes, and tracking to help you eat well every day.
+            </p>
           </div>
 
           <div className="space-y-4 sm:space-y-6">
@@ -69,15 +63,12 @@ export function Footer() {
                 </li>
               ))}
               <li>
-                <a
-                  href="https://companion.vitavegehealth.org/recipes/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-green-100 hover:text-white transition-all duration-300 flex items-center gap-2 py-1 hover:translate-x-1 group"
+                <Link
+                  href="/recipes"
+                  className="text-green-100 hover:text-white transition-all duration-300 block py-1 hover:translate-x-1 group"
                 >
                   <span className="group-hover:underline">Recipes</span>
-                  <ExternalLink className="h-3 w-3 group-hover:scale-110 transition-transform" />
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -90,12 +81,14 @@ export function Footer() {
                 { href: "https://www.pcrm.org/good-nutrition/nutrition-for-clinicians/medical-students", label: "Nutrition Education for Medical Students" },
               ].map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <a
                     href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="text-green-100 hover:text-white transition-all duration-300 block py-1 hover:translate-x-1 group"
                   >
                     <span className="group-hover:underline">{item.label}</span>
-                  </Link>
+                  </a>
                 </li>
               ))}
               <li>
@@ -174,13 +167,13 @@ export function Footer() {
                 </a>
               ))}
             </div>
-            <a
+            <Link
               href="/vitavege-kitchen"
               className="inline-flex items-center gap-3 bg-white/20 hover:bg-white/30 px-4 sm:px-6 py-3 sm:py-4 rounded-xl text-sm sm:text-base font-semibold transition-all duration-300 mobile-btn shadow-medium hover:shadow-large hover:scale-105 group"
             >
               <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5 group-hover:scale-110 transition-transform" />
               <span>Order Healthy Meals</span>
-            </a>
+            </Link>
           </div>
         </div>
 

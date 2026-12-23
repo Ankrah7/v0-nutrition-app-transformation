@@ -28,6 +28,7 @@ import {
   Clock,
   Salad,
   BookOpen,
+  AlertCircle,
 } from "lucide-react"
 import { Breadcrumbs } from "@/components/ui/breadcrumbs"
 import { ProgressAnalytics } from "@/components/progress-analytics"
@@ -70,6 +71,7 @@ export default function DashboardPage() {
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [authChecked, setAuthChecked] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [dashboardData, setDashboardData] = useState<DashboardData>({
     displayName: null,
     username: null,
@@ -101,6 +103,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const timer = setTimeout(async () => {
+      setLoadError(false)
       try {
         const {
           data: { user },
@@ -238,7 +241,8 @@ export default function DashboardPage() {
       } catch (error) {
         console.error("Dashboard load error:", error)
         setAuthChecked(true)
-        router.replace("/auth/login?redirect=/dashboard")
+        setLoading(false)
+        setLoadError(true)
       }
     }, 100)
 
@@ -311,9 +315,24 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-white dark:from-emerald-950 dark:to-background">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 lg:py-8 pb-24 md:pb-8">
         <Breadcrumbs items={[{ label: "Dashboard" }]} />
+
+        {loadError && (
+          <div
+            role="alert"
+            className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <p className="flex-1">
+              We couldn&apos;t load your latest dashboard data. Some figures may be out of date.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => window.location.reload()}>
+              Retry
+            </Button>
+          </div>
+        )}
 
         {/* Welcome Header */}
         <div className="mb-4 sm:mb-6 lg:mb-8">

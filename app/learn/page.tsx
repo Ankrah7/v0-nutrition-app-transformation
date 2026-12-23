@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
-import { BookOpen, Heart, Leaf, Target, ExternalLink, Star, ArrowRight, Newspaper } from "lucide-react"
+import { BookOpen, Heart, Leaf, Target, ExternalLink, Star, ArrowLeft, ArrowRight, Newspaper } from "lucide-react"
 import Link from "next/link"
 
 interface BlogPost {
@@ -62,50 +62,53 @@ export default function Learn() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950 dark:to-emerald-950">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-8">
-        <div className="mb-6">
-          <Link href="/">
-            <Button variant="outline" className="mb-4 bg-transparent">
-              ← Back to Home
-            </Button>
-          </Link>
-          <h1 className="text-3xl font-bold text-green-800 dark:text-green-100 mb-2">Health Nuggets</h1>
-          <p className="text-green-600 dark:text-green-400">Evidence-based information to help you optimize your health</p>
+        <div className="mb-8">
+          <Button asChild variant="ghost" className="-ml-2 mb-4">
+            <Link href="/">
+              <ArrowLeft className="h-4 w-4" />
+              Back to home
+            </Link>
+          </Button>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">Health nuggets</h1>
+          <p className="mt-2 text-muted-foreground">
+            Evidence-based information to help you optimize your health
+          </p>
         </div>
 
         {/* Featured Blog Posts */}
         {featuredPosts.length > 0 && (
           <div className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <Star className="h-5 w-5 text-amber-500" />
-              <h2 className="text-xl font-semibold text-foreground">Featured Articles</h2>
+            <div className="mb-4 flex items-center gap-2">
+              <Star className="h-5 w-5 text-primary" />
+              <h2 className="text-xl font-semibold text-foreground">Featured articles</h2>
             </div>
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid gap-4 md:grid-cols-2">
               {featuredPosts.slice(0, 2).map((post) => (
                 <a
                   key={post.id}
                   href={post.external_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group"
+                  className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <Card className="h-full overflow-hidden hover:shadow-lg transition-all duration-300 border-amber-200 dark:border-amber-800 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50">
+                  <Card className="h-full overflow-hidden border-border bg-card transition-shadow duration-300 hover:shadow-lg">
                     {post.image_url && (
                       <div className="relative h-40 overflow-hidden">
                         <img
                           src={post.image_url}
                           alt={post.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                        <Badge className="absolute bottom-2 left-2 bg-amber-500 text-white">
+                        <Badge className="absolute bottom-2 left-2 border-transparent bg-primary text-primary-foreground">
                           {post.category}
                         </Badge>
                       </div>
                     )}
                     <CardHeader className={post.image_url ? "pt-3" : ""}>
-                      <CardTitle className="text-lg text-amber-800 dark:text-amber-200 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors line-clamp-2">
+                      <CardTitle className="line-clamp-2 text-lg text-foreground transition-colors group-hover:text-primary">
                         {post.title}
                       </CardTitle>
                       {post.description && (
@@ -115,8 +118,8 @@ export default function Learn() {
                     <CardContent className="pt-0">
                       <div className="flex items-center justify-between text-sm text-muted-foreground">
                         <span>{post.author || "VitaVege"}</span>
-                        <div className="flex items-center gap-1 text-amber-600 dark:text-amber-400">
-                          Read More <ExternalLink className="h-3 w-3" />
+                        <div className="flex items-center gap-1 font-medium text-primary">
+                          Read more <ExternalLink className="h-3 w-3" />
                         </div>
                       </div>
                     </CardContent>
@@ -179,15 +182,16 @@ export default function Learn() {
                   href={post.external_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group"
+                  className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <Card className="h-full overflow-hidden hover:shadow-md transition-all duration-300 hover:border-emerald-300 dark:hover:border-emerald-700">
+                  <Card className="flex h-full flex-col overflow-hidden border-border bg-card transition-shadow duration-300 hover:shadow-md">
                     {post.image_url && (
                       <div className="relative h-32 overflow-hidden">
                         <img
                           src={post.image_url}
                           alt={post.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       </div>
                     )}
@@ -200,7 +204,7 @@ export default function Learn() {
                           {formatDate(post.published_at)}
                         </span>
                       </div>
-                      <CardTitle className="text-base group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors line-clamp-2">
+                      <CardTitle className="line-clamp-2 text-base text-foreground transition-colors group-hover:text-primary">
                         {post.title}
                       </CardTitle>
                       {post.description && (
@@ -209,9 +213,9 @@ export default function Learn() {
                         </CardDescription>
                       )}
                     </CardHeader>
-                    <CardContent className="pt-0">
-                      <div className="flex items-center gap-1 text-sm text-emerald-600 dark:text-emerald-400">
-                        Read Article <ArrowRight className="h-3 w-3" />
+                    <CardContent className="mt-auto pt-0">
+                      <div className="flex items-center gap-1 text-sm font-medium text-primary">
+                        Read article <ArrowRight className="h-3 w-3" />
                       </div>
                     </CardContent>
                   </Card>
