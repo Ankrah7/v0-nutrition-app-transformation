@@ -3,6 +3,7 @@
 import type React from "react"
 
 import { createClient } from "@/lib/supabase/client"
+import { hasCompletedOnboarding } from "@/lib/onboarding"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -29,12 +30,14 @@ export default function LoginPage() {
     setError(null)
 
     try {
-      const { error: loginError } = await supabase.auth.signInWithPassword({
+      const { data: authData, error: loginError } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
 
       if (loginError) throw loginError
+
+      const onboarded = authData.user ? await hasCompletedOnboarding(supabase, authData.user.id) : true
 
       setLoginSuccess(true)
 
@@ -44,7 +47,7 @@ export default function LoginPage() {
       })
 
       setTimeout(() => {
-        router.push("/")
+        router.push(onboarded ? "/" : "/onboarding")
         router.refresh()
       }, 1000)
     } catch (error: unknown) {

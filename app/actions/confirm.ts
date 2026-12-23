@@ -3,6 +3,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
+import { hasCompletedOnboarding } from "@/lib/onboarding"
 
 export async function exchangeAuthCode(code: string) {
   const cookieStore = await cookies()
@@ -38,6 +39,6 @@ export async function exchangeAuthCode(code: string) {
 
   console.log("[v0] Session exchanged successfully for user:", data.user.id)
 
-  // Redirect to meal planner on success
-  redirect("/meal-planner")
+  const destination = (await hasCompletedOnboarding(supabase, data.user.id)) ? "/meal-planner" : "/onboarding"
+  redirect(destination)
 }

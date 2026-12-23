@@ -91,7 +91,7 @@ export default function SignUpPage() {
           console.error("[v0] Profile creation error (non-critical):", profileError)
           // Don't fail the signup if profile creation fails
         }
-        router.push("/")
+        router.push(data.session ? "/onboarding" : "/auth/signup-success")
       }
     } catch (error: unknown) {
       console.error("[v0] Signup error:", error)

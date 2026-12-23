@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr"
 import { cookies } from "next/headers"
 import { type NextRequest, NextResponse } from "next/server"
+import { hasCompletedOnboarding } from "@/lib/onboarding"
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url)
@@ -70,17 +71,24 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    if (data?.user) {
+      const destination = (await hasCompletedOnboarding(supabase, data.user.id)) ? next : "/onboarding"
+      return NextResponse.redirect(new URL(destination, requestUrl.origin))
+    }
+
     return NextResponse.redirect(new URL(next, requestUrl.origin))
   }
 
   if (token_hash && type) {
-    const { error: verifyError } = await supabase.auth.verifyOtp({
+    const { data: verified, error: verifyError } = await supabase.auth.verifyOtp({
       type: type as any,
       token_hash,
     })
 
     if (!verifyError) {
-      return NextResponse.redirect(new URL(next, requestUrl.origin))
+      const destination =
+        verified.user && !(await hasCompletedOnboarding(supabase, verified.user.id)) ? "/onboarding" : next
+      return NextResponse.redirect(new URL(destination, requestUrl.origin))
     }
 
     console.error("[v0] OTP verification error:", verifyError)

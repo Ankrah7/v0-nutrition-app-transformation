@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { useFirebaseNotifications } from "@/hooks/use-firebase-notifications"
 import type { Database } from "@/types/supabase"
+import { ALLERGENS, BODY_ORGANS, HEALTH_GOALS, MEALS } from "@/lib/preferences-options"
 
 type UserPreferences = Database["public"]["Tables"]["user_preferences"]["Row"]
 type NutritionGoals = Database["public"]["Tables"]["nutrition_goals"]["Row"]
@@ -91,38 +92,6 @@ interface PreferencesSectionProps {
   user: User
 }
 
-const HEALTH_GOALS = [
-  { id: "nutrition", label: "Nutrition" },
-  { id: "fitness", label: "Fitness" },
-  { id: "stress_management", label: "Stress Management" },
-  { id: "restorative_sleep", label: "Restorative Sleep" },
-  { id: "avoidance_of_risky_substances", label: "Avoidance of Risky Substances" },
-  { id: "social_connection", label: "Social Connection" },
-  { id: "weight_loss", label: "Weight Loss" },
-  { id: "muscle_gain", label: "Muscle Gain" },
-  { id: "heart_health", label: "Heart Health" },
-  { id: "diabetes_management", label: "Diabetes Management" },
-  { id: "energy_boost", label: "Energy Boost" },
-  { id: "digestive_health", label: "Digestive Health" },
-]
-
-const BODY_ORGANS = [
-  { id: "heart", label: "Heart" },
-  { id: "brain", label: "Brain" },
-  { id: "lungs", label: "Lungs" },
-  { id: "liver", label: "Liver" },
-  { id: "kidneys", label: "Kidneys" },
-  { id: "digestive_system", label: "Digestive System" },
-  { id: "skin", label: "Skin" },
-  { id: "bones_joints", label: "Bones & Joints" },
-  { id: "eyes", label: "Eyes" },
-  { id: "immune_system", label: "Immune System" },
-]
-
-const ALLERGENS = ["Peanuts", "Tree nuts", "Milk", "Eggs", "Fish", "Shellfish", "Soy", "Wheat", "Sesame"]
-
-const MEALS = ["breakfast", "lunch", "dinner", "snacks"]
-
 const HYDRATION_INTERVALS = [
   { value: 1, label: "Every hour" },
   { value: 2, label: "Every 2 hours" },
@@ -136,6 +105,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
   const [preferences, setPreferences] = useState<UserPreferences | null>(null)
+  const [bodyOrgans, setBodyOrgans] = useState<string[]>([])
   const [customAllergen, setCustomAllergen] = useState("")
   const [nutritionTargets, setNutritionTargets] = useState<NutritionTargets>(DEFAULT_NUTRITION_TARGETS)
   const [activePrefsTab, setActivePrefsTab] = useState("general")
@@ -163,13 +133,15 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
   useEffect(() => {
     const fetchPreferences = async () => {
       try {
-        const [prefsResult, goalsResult] = await Promise.all([
+        const [prefsResult, goalsResult, profileResult] = await Promise.all([
           supabase.from("user_preferences").select("*").eq("user_id", user.id).single(),
           supabase.from("nutrition_goals").select("*").eq("user_id", user.id).single(),
+          supabase.from("user_profiles").select("body_organs").eq("id", user.id).maybeSingle(),
         ])
 
         if (prefsResult.error && prefsResult.error.code !== "PGRST116") throw prefsResult.error
         setPreferences(prefsResult.data || createDefaultPreferences())
+        setBodyOrgans(profileResult.data?.body_organs ?? [])
         
         // Load delivery info from preferences
         if (prefsResult.data) {
@@ -361,6 +333,23 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
       if (error) {
         console.error("[v0] Save error:", error)
         throw error
+      }
+
+      const { data: profile, error: profileLookupError } = await supabase
+        .from("user_profiles")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle()
+
+      if (profileLookupError) throw profileLookupError
+
+      if (profile) {
+        const { error: profileError } = await supabase
+          .from("user_profiles")
+          .update({ body_organs: bodyOrgans })
+          .eq("id", user.id)
+
+        if (profileError) throw profileError
       }
 
       toast({ title: "Success", description: "Preferences saved successfully" })
@@ -886,18 +875,18 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
             <p className="text-xs text-muted-foreground mb-3">Select body organs or systems you want to focus on for personalized recommendations</p>
             <div className="flex flex-wrap gap-2">
               {BODY_ORGANS.map((organ) => {
-                const isSelected = (preferences as any).body_organs?.includes(organ.id)
+                const isSelected = bodyOrgans.includes(organ.id)
                 return (
                   <Button
                     key={organ.id}
                     variant="outline"
                     size="sm"
                     onClick={() => {
-                      const currentOrgans = (preferences as any).body_organs || []
-                      const updatedOrgans = currentOrgans.includes(organ.id)
-                        ? currentOrgans.filter((o: string) => o !== organ.id)
-                        : [...currentOrgans, organ.id]
-                      setPreferences({ ...preferences, body_organs: updatedOrgans } as any)
+                      setBodyOrgans((currentOrgans) =>
+                        currentOrgans.includes(organ.id)
+                          ? currentOrgans.filter((o) => o !== organ.id)
+                          : [...currentOrgans, organ.id],
+                      )
                     }}
                     className={
                       isSelected
@@ -911,9 +900,9 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
                 )
               })}
             </div>
-            {(preferences as any).body_organs && (preferences as any).body_organs.length > 0 && (
+            {bodyOrgans.length > 0 && (
               <p className="text-xs text-purple-700 dark:text-purple-400 mt-2">
-                {(preferences as any).body_organs.length} area{(preferences as any).body_organs.length > 1 ? "s" : ""} selected
+                {bodyOrgans.length} area{bodyOrgans.length > 1 ? "s" : ""} selected
               </p>
             )}
           </div>
