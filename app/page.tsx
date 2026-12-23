@@ -211,7 +211,7 @@ export default function HomePage() {
                     Plant-based Nutrition Companion
                   </p>
                   <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground text-balance sm:text-4xl lg:text-5xl">
-                    Plan plant-based meals, track fiber, and build habits that stick.
+                    Your Everyday Companion for Healthier Living.
                   </h1>
                   <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
                     VitaVege brings meal planning, recipes, fiber and hydration logs, and the Daily Dozen checklist
