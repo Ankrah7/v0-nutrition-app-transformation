@@ -208,7 +208,7 @@ export default function HomePage() {
               <div className="grid lg:grid-cols-2">
                 <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
                   <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-                    Plant-based nutrition companion
+                    Plant-based Nutrition Companion
                   </p>
                   <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground text-balance sm:text-4xl lg:text-5xl">
                     Plan plant-based meals, track fiber, and build habits that stick.
