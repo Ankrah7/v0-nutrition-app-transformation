@@ -214,8 +214,7 @@ export default function HomePage() {
                     Your Everyday Companion for Healthier Living.
                   </h1>
                   <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
-                    VitaVege brings meal planning, recipes, fiber and hydration logs, and the Daily Dozen checklist
-                    into one simple companion built around how you eat.
+                    Plan smarter meals, discover nutritious recipes, track your nutrition and embrace a healthier lifestyle.
                   </p>
                   <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                     <Button size="lg" asChild>
