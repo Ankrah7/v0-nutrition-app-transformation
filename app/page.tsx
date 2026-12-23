@@ -169,74 +169,79 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 dark:from-green-950 dark:via-emerald-950 dark:to-green-900 relative overflow-hidden">
+    <div className="min-h-screen bg-background">
       <AppInstallBanner />
 
-      {/* Background decorations */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-32 h-32 bg-green-200/30 dark:bg-green-800/20 rounded-full blur-xl animate-float"></div>
-        <div className="absolute top-40 right-20 w-24 h-24 bg-emerald-300/20 dark:bg-emerald-700/20 rounded-full blur-lg animate-float" style={{ animationDelay: "2s" }}></div>
-        <div className="absolute bottom-40 left-1/4 w-40 h-40 bg-green-100/40 dark:bg-green-800/20 rounded-full blur-2xl animate-float" style={{ animationDelay: "4s" }}></div>
-      </div>
-
-      <div className="container mx-auto px-4 py-6 pb-24 md:pb-8 relative z-10">
+      <div className="container mx-auto px-4 py-6 pb-24 md:pb-8">
 
         {/* 1. Welcome Message Section */}
         <section className="mb-8">
           {user ? (
-            <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-green-100 dark:border-green-800">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-green-800 dark:text-green-100">
+                  <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                     Welcome back, {displayName}!
                   </h1>
-                  <p className="text-green-600 dark:text-green-400 mt-1">
+                  <p className="mt-1 text-muted-foreground">
                     {new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-3">
-                  <Link href="/meal-planner">
-                    <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                      <Utensils className="mr-2 h-4 w-4" />
-                      Plan Meals
-                    </Button>
-                  </Link>
-                  <Link href="/vitavege-kitchen">
-                    <Button variant="outline" className="border-emerald-600 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-400 dark:text-emerald-400">
-                      <ChefHat className="mr-2 h-4 w-4" />
-                      Order Food
-                    </Button>
-                  </Link>
+                  <Button asChild>
+                    <Link href="/meal-planner">
+                      <Utensils className="h-4 w-4" />
+                      Plan meals
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href="/vitavege-kitchen">
+                      <ChefHat className="h-4 w-4" />
+                      Order food
+                    </Link>
+                  </Button>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="text-center py-12">
-              <div className="relative inline-block mb-6">
-                <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full blur-2xl opacity-30 animate-pulse"></div>
-                <div className="relative w-24 h-24 sm:w-28 sm:h-28 mx-auto">
-                  <Image src="/logo.png" alt="VitaVege Logo" fill className="object-contain drop-shadow-2xl" />
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <div className="grid lg:grid-cols-2">
+                <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
+                  <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+                    Plant-based nutrition companion
+                  </p>
+                  <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground text-balance sm:text-4xl lg:text-5xl">
+                    Plan plant-based meals, track fiber, and build habits that stick.
+                  </h1>
+                  <p className="mt-4 max-w-lg text-base leading-relaxed text-muted-foreground text-pretty sm:text-lg">
+                    VitaVege brings meal planning, recipes, fiber and hydration logs, and the Daily Dozen checklist
+                    into one simple companion built around how you eat.
+                  </p>
+                  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <Button size="lg" asChild>
+                      <Link href="/auth/signup">
+                        Create your free account
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                    <Button size="lg" variant="outline" asChild>
+                      <Link href="/recipes">Browse recipes</Link>
+                    </Button>
+                  </div>
+                  <p className="mt-4 text-sm text-muted-foreground">
+                    Free to join. Personalize your profile in under a minute.
+                  </p>
                 </div>
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-green-800 dark:text-green-100 mb-4">
-                Welcome to VitaVege
-              </h1>
-              <p className="text-green-600 dark:text-green-400 text-lg mb-6 max-w-xl mx-auto">
-                Your trusted companion for plant-based nutrition and healthy living.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/auth/signup">
-                  <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                    <Sparkles className="mr-2 h-5 w-5" />
-                    Get Started
-                  </Button>
-                </Link>
-                <Link href="/learn">
-                  <Button size="lg" variant="outline" className="border-emerald-600 text-emerald-700 dark:border-emerald-400 dark:text-emerald-400">
-                    <BookOpen className="mr-2 h-5 w-5" />
-                    Learn More
-                  </Button>
-                </Link>
+                <div className="relative min-h-[240px] lg:min-h-[460px]">
+                  <Image
+                    src="/images/hero-plate.png"
+                    alt="A bowl of quinoa, roasted chickpeas, avocado, and fresh vegetables with a glass of water"
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 50vw, 100vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -245,47 +250,47 @@ export default function HomePage() {
         {/* 2. Featured Articles/Blog Section */}
         {featuredPosts.length > 0 && (
           <section className="mb-8">
-            <div className="flex items-center justify-between mb-4">
+            <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <BookOpen className="h-5 w-5 text-emerald-600" />
-                <h2 className="text-lg sm:text-xl font-semibold text-green-800 dark:text-green-100">Featured Articles</h2>
+                <BookOpen className="h-5 w-5 text-primary" />
+                <h2 className="text-lg font-semibold text-foreground sm:text-xl">Featured articles</h2>
               </div>
-              <Link href="/learn">
-                <Button variant="ghost" size="sm" className="text-emerald-600 hover:text-emerald-700">
-                  View All <ChevronRight className="h-4 w-4 ml-1" />
-                </Button>
-              </Link>
+              <Button asChild variant="ghost" size="sm">
+                <Link href="/learn">
+                  View all <ChevronRight className="h-4 w-4" />
+                </Link>
+              </Button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {featuredPosts.map((post) => (
                 <a
                   key={post.id}
                   href={post.external_link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group"
+                  className="group rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <Card className="h-full overflow-hidden hover:shadow-lg transition-all duration-300 border-green-100 dark:border-green-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+                  <Card className="h-full overflow-hidden border-border bg-card transition-shadow duration-300 hover:shadow-lg">
                     <div className="relative h-40 overflow-hidden">
                       <Image
                         src={post.image_url || "/images/healthy-eating.jpg"}
                         alt={post.title}
                         fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                      <Badge className="absolute top-3 left-3 bg-emerald-600 text-white">
+                      <Badge className="absolute left-3 top-3 border-transparent bg-primary text-primary-foreground">
                         {post.category}
                       </Badge>
                     </div>
                     <CardContent className="p-4">
-                      <h3 className="font-semibold text-green-800 dark:text-green-100 line-clamp-2 group-hover:text-emerald-600 transition-colors">
+                      <h3 className="line-clamp-2 font-semibold text-foreground transition-colors group-hover:text-primary">
                         {post.title}
                       </h3>
                       {post.description && (
-                        <p className="text-sm text-muted-foreground mt-2 line-clamp-2">{post.description}</p>
+                        <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{post.description}</p>
                       )}
-                      <div className="flex items-center gap-1 mt-3 text-xs text-emerald-600">
+                      <div className="mt-3 flex items-center gap-1 text-xs font-medium text-primary">
                         <span>Read article</span>
                         <ExternalLink className="h-3 w-3" />
                       </div>
@@ -365,56 +370,61 @@ export default function HomePage() {
         {/* 4. Progress Section (for logged-in users) */}
         {user && (
           <section className="mb-8">
-            <div className="flex items-center gap-2 mb-4">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-              <h2 className="text-lg sm:text-xl font-semibold text-green-800 dark:text-green-100">Today&apos;s Progress</h2>
+            <div className="mb-4 flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-primary" />
+              <h2 className="text-lg font-semibold text-foreground sm:text-xl">Today&apos;s progress</h2>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
               {/* Fiber Card */}
-              <Card className="border-emerald-200 dark:border-emerald-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="p-4 sm:p-5">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-full bg-emerald-100 dark:bg-emerald-900">
-                        <Wheat className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                      <div className="rounded-full bg-primary/10 p-2">
+                        <Wheat className="h-4 w-4 text-primary" />
                       </div>
-                      <span className="font-medium text-sm">Fiber</span>
+                      <span className="text-sm font-medium">Fiber</span>
                     </div>
-                    <span className="text-xl font-bold text-emerald-600">{fiberPercent}%</span>
+                    <span className="text-xl font-bold text-primary">{fiberPercent}%</span>
                   </div>
                   <Progress value={fiberPercent} className="h-2" />
-                  <div className="flex justify-between items-center mt-2">
-                    <p className="text-xs text-muted-foreground">{dailyMetrics.fiberGrams}g / {dailyMetrics.fiberGoal}g</p>
-                    <Link href="/fiber-tracker">
-                      <Button variant="ghost" size="sm" className="h-6 text-xs px-2">
-                        Log <ChevronRight className="h-3 w-3 ml-0.5" />
-                      </Button>
-                    </Link>
+                  <div className="mt-2 flex items-center justify-between">
+                    <p className="text-xs text-muted-foreground">
+                      {dailyMetrics.fiberGrams}g / {dailyMetrics.fiberGoal}g
+                    </p>
+                    <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
+                      <Link href="/fiber-tracker">
+                        Log fiber <ChevronRight className="h-3 w-3" />
+                      </Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
 
               {/* Hydration Card */}
-              <Card className="border-blue-200 dark:border-blue-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="p-4 sm:p-5">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-full bg-blue-100 dark:bg-blue-900">
+                      <div className="rounded-full bg-blue-500/10 p-2">
                         <Droplets className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                       </div>
-                      <span className="font-medium text-sm">Water</span>
+                      <span className="text-sm font-medium">Water</span>
                     </div>
-                    <span className="text-xl font-bold text-blue-600">{waterPercent}%</span>
+                    <span className="text-xl font-bold text-blue-600 dark:text-blue-400">{waterPercent}%</span>
                   </div>
                   <Progress value={waterPercent} className="h-2 [&>div]:bg-blue-500" />
-                  <div className="flex justify-between items-center mt-2">
-                    <p className="text-xs text-muted-foreground">{dailyMetrics.waterGlasses} / {dailyMetrics.waterGoal} glasses</p>
+                  <div className="mt-2 flex items-center justify-between">
+                    <p className="text-xs text-muted-foreground">
+                      {dailyMetrics.waterGlasses} / {dailyMetrics.waterGoal} glasses
+                    </p>
                     <div className="flex items-center gap-1">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-6 w-6 p-0 bg-transparent"
+                        aria-label="Remove a glass of water"
+                        className="h-7 w-7 bg-transparent p-0"
                         onClick={() => updateHydration(false)}
                         disabled={dailyMetrics.waterGlasses <= 0}
                       >
@@ -423,7 +433,8 @@ export default function HomePage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-6 w-6 p-0 bg-transparent"
+                        aria-label="Add a glass of water"
+                        className="h-7 w-7 bg-transparent p-0"
                         onClick={() => updateHydration(true)}
                       >
                         <Plus className="h-3 w-3" />
@@ -434,25 +445,27 @@ export default function HomePage() {
               </Card>
 
               {/* Daily Dozen Card */}
-              <Card className="border-green-200 dark:border-green-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="p-4 sm:p-5">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="mb-2 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="p-2 rounded-full bg-green-100 dark:bg-green-900">
-                        <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
+                      <div className="rounded-full bg-primary/10 p-2">
+                        <CheckCircle2 className="h-4 w-4 text-primary" />
                       </div>
-                      <span className="font-medium text-sm">Daily Dozen</span>
+                      <span className="text-sm font-medium">Daily Dozen</span>
                     </div>
-                    <span className="text-xl font-bold text-green-600">{dozenPercent}%</span>
+                    <span className="text-xl font-bold text-primary">{dozenPercent}%</span>
                   </div>
-                  <Progress value={dozenPercent} className="h-2 [&>div]:bg-green-500" />
-                  <div className="flex justify-between items-center mt-2">
-                    <p className="text-xs text-muted-foreground">{dailyMetrics.dailyDozenCompleted} / {dailyMetrics.dailyDozenTotal} servings</p>
-                    <Link href="/daily-dozen">
-                      <Button variant="ghost" size="sm" className="h-6 text-xs px-2">
-                        Track <ChevronRight className="h-3 w-3 ml-0.5" />
-                      </Button>
-                    </Link>
+                  <Progress value={dozenPercent} className="h-2" />
+                  <div className="mt-2 flex items-center justify-between">
+                    <p className="text-xs text-muted-foreground">
+                      {dailyMetrics.dailyDozenCompleted} / {dailyMetrics.dailyDozenTotal} servings
+                    </p>
+                    <Button asChild variant="ghost" size="sm" className="h-7 px-2 text-xs">
+                      <Link href="/daily-dozen">
+                        Track checklist <ChevronRight className="h-3 w-3" />
+                      </Link>
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -466,12 +479,12 @@ export default function HomePage() {
 
         {/* 5. Connect With Us Section */}
         <section className="mb-8">
-              <div className="flex items-center gap-2 mb-4">
-                <Heart className="h-5 w-5 text-emerald-600" />
-                <h2 className="text-lg sm:text-xl font-semibold text-green-800 dark:text-green-100">Connect With Us</h2>
+              <div className="mb-4 flex items-center gap-2">
+                <Heart className="h-5 w-5 text-primary" />
+                <h2 className="text-lg font-semibold text-foreground sm:text-xl">Connect with us</h2>
               </div>
 
-              <Card className="overflow-hidden border-green-200 dark:border-green-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+              <Card className="overflow-hidden border-border bg-card">
                 <div className="grid md:grid-cols-2">
                   {/* Follow Our Journey */}
                   <div className="p-6 sm:p-8 bg-gradient-to-br from-emerald-600 to-green-700 text-white">
@@ -561,25 +574,6 @@ export default function HomePage() {
               </Card>
             </section>
 
-            {/* 7. Footer CTA Section */}
-            {!user && (
-              <section className="text-center py-12 mb-8">
-                <div className="bg-gradient-to-br from-emerald-600 to-green-700 rounded-2xl p-8 sm:p-12">
-                  <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-                    Ready to Transform Your Health?
-                  </h2>
-                  <p className="text-emerald-100 mb-6 max-w-xl mx-auto">
-                    Join thousands of people embracing plant-based nutrition for a healthier, more vibrant life.
-                  </p>
-                  <Link href="/auth/signup">
-                    <Button size="lg" className="bg-white text-emerald-700 hover:bg-emerald-50">
-                      <Sparkles className="mr-2 h-5 w-5" />
-                      Start Your Journey
-                    </Button>
-                  </Link>
-                </div>
-              </section>
-        )}
       </div>
     </div>
   )
@@ -587,7 +581,7 @@ export default function HomePage() {
 
 function HomePageSkeleton() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-green-100 dark:from-green-950 dark:via-emerald-950 dark:to-green-900">
+    <div className="min-h-screen bg-background">
       <div className="container mx-auto px-4 py-6 pb-24 md:pb-8">
         <Skeleton className="h-32 w-full rounded-2xl mb-8" />
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">

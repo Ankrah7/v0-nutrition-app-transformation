@@ -3,7 +3,7 @@
 import type React from "react"
 import { createUserProfile } from "@/app/actions/auth"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { AlertCircle, Loader2 } from "lucide-react"
 import { OAuthButton } from "@/components/oauth-button"
+import { AuthShell } from "@/components/auth/auth-shell"
 
 import { createClient } from "@/lib/supabase/client"
 
@@ -64,8 +65,6 @@ export default function SignUpPage() {
         redirectUrl = `${window.location.origin}/auth/callback`
       }
 
-      console.log("[v0] Signup starting with redirect:", redirectUrl)
-
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -77,24 +76,18 @@ export default function SignUpPage() {
         },
       })
 
-      if (signUpError) {
-        console.error("[v0] Signup error from Supabase:", signUpError)
-        throw signUpError
-      }
+      if (signUpError) throw signUpError
 
       if (data.user) {
-        console.log("[v0] User created successfully:", data.user.id)
         try {
           await createUserProfile(data.user.id, username)
-          console.log("[v0] User profile created successfully")
         } catch (profileError) {
-          console.error("[v0] Profile creation error (non-critical):", profileError)
+          console.error("Profile creation error (non-critical):", profileError)
           // Don't fail the signup if profile creation fails
         }
         router.push(data.session ? "/onboarding" : "/auth/signup-success")
       }
     } catch (error: unknown) {
-      console.error("[v0] Signup error:", error)
       const errorMessage = error instanceof Error ? error.message : "An error occurred during sign up"
       setError(errorMessage)
     } finally {
@@ -103,119 +96,112 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <Card className="shadow-lg">
-          <CardHeader className="space-y-2">
-            <CardTitle className="text-3xl text-green-800">Create Account</CardTitle>
-            <CardDescription>Join VitaVege for personalized nutrition guidance</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <OAuthButton />
+    <AuthShell title="Create your account" subtitle="Join VitaVege for personalized nutrition guidance">
+      <Card className="shadow-sm">
+        <CardContent className="pt-6">
+          <OAuthButton />
 
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300"></div>
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">Or sign up with email</span>
-              </div>
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center text-sm">
+              <span className="bg-card px-2 text-muted-foreground">Or sign up with email</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleSignUp} className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                type="text"
+                autoComplete="username"
+                placeholder="Choose a unique username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                disabled={isLoading}
+                aria-describedby="username-hint"
+                className="bg-background"
+              />
+              <p id="username-hint" className="text-xs text-muted-foreground">
+                3-20 characters, letters, numbers, underscore, or hyphen
+              </p>
             </div>
 
-            <form onSubmit={handleSignUp} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="username" className="text-green-800">
-                  Username
-                </Label>
-                <Input
-                  id="username"
-                  type="text"
-                  placeholder="Choose a unique username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                  disabled={isLoading}
-                  className="border-green-200 focus:border-green-500"
-                />
-                <p className="text-xs text-green-600">3-20 characters, letters, numbers, underscore, or hyphen</p>
-              </div>
+            <div className="grid gap-2">
+              <Label htmlFor="email">Email</Label>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="your.email@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={isLoading}
+                className="bg-background"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-green-800">
-                  Email
-                </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="your.email@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  disabled={isLoading}
-                  className="border-green-200 focus:border-green-500"
-                />
-              </div>
+            <div className="grid gap-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="At least 6 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={isLoading}
+                className="bg-background"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-green-800">
-                  Password
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="At least 6 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={isLoading}
-                  className="border-green-200 focus:border-green-500"
-                />
-              </div>
+            <div className="grid gap-2">
+              <Label htmlFor="repeat-password">Confirm password</Label>
+              <Input
+                id="repeat-password"
+                type="password"
+                autoComplete="new-password"
+                placeholder="Repeat your password"
+                value={repeatPassword}
+                onChange={(e) => setRepeatPassword(e.target.value)}
+                required
+                disabled={isLoading}
+                className="bg-background"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="repeat-password" className="text-green-800">
-                  Confirm Password
-                </Label>
-                <Input
-                  id="repeat-password"
-                  type="password"
-                  placeholder="Repeat your password"
-                  value={repeatPassword}
-                  onChange={(e) => setRepeatPassword(e.target.value)}
-                  required
-                  disabled={isLoading}
-                  className="border-green-200 focus:border-green-500"
-                />
+            {error && (
+              <div role="alert" className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3">
+                <AlertCircle className="h-5 w-5 shrink-0 text-destructive" />
+                <p className="text-sm text-destructive">{error}</p>
               </div>
+            )}
 
-              {error && (
-                <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
-                  <AlertCircle className="h-5 w-5 text-red-600 flex-shrink-0" />
-                  <p className="text-sm text-red-600">{error}</p>
-                </div>
+            <Button type="submit" disabled={isLoading} className="w-full">
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                "Create account"
               )}
+            </Button>
 
-              <Button type="submit" disabled={isLoading} className="w-full bg-green-600 hover:bg-green-700 text-white">
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Creating Account...
-                  </>
-                ) : (
-                  "Sign Up"
-                )}
-              </Button>
-
-              <div className="pt-4 border-t text-center text-sm text-gray-600">
-                Already have an account?{" "}
-                <Link href="/auth/login" className="text-green-600 font-semibold hover:text-green-700">
-                  Login here
-                </Link>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+            <p className="border-t border-border pt-4 text-center text-sm text-muted-foreground">
+              Already have an account?{" "}
+              <Link href="/auth/login" className="font-semibold text-primary hover:underline">
+                Sign in
+              </Link>
+            </p>
+          </form>
+        </CardContent>
+      </Card>
+    </AuthShell>
   )
 }

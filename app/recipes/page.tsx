@@ -250,32 +250,43 @@ export default function RecipesPage() {
     setSortBy("name")
   }
 
-  const hasActiveFilters = 
-    searchQuery || 
-    selectedCategory !== "all" || 
-    selectedDiet !== "all" || 
-    selectedAllergens.length > 0 || 
-    maxPrepTime < 120 || 
+  const hasActiveFilters =
+    searchQuery ||
+    selectedCategory !== "all" ||
+    selectedDiet !== "all" ||
+    selectedAllergens.length > 0 ||
+    maxPrepTime < 120 ||
     maxCalories < 1000
 
+  const activeFilterCount =
+    (selectedCategory !== "all" ? 1 : 0) +
+    (selectedDiet !== "all" ? 1 : 0) +
+    selectedAllergens.length +
+    (maxPrepTime < 120 ? 1 : 0) +
+    (maxCalories < 1000 ? 1 : 0)
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 dark:from-background dark:via-background dark:to-background pb-24">
+    <div className="min-h-screen bg-background pb-10">
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-600 to-emerald-600 text-white">
-        <div className="container-responsive py-8 sm:py-12">
-          <Link href="/">
-            <Button variant="ghost" className="mb-4 text-white/90 hover:text-white hover:bg-white/10">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Home
-            </Button>
-          </Link>
-          <div className="flex items-center gap-4 mb-4">
-            <div className="p-3 bg-white/20 rounded-xl">
+      <div className="bg-primary text-primary-foreground">
+        <div className="container-responsive py-8 sm:py-10">
+          <Button
+            asChild
+            variant="ghost"
+            className="-ml-2 mb-4 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+          >
+            <Link href="/">
+              <ArrowLeft className="h-4 w-4" />
+              Back to home
+            </Link>
+          </Button>
+          <div className="flex items-center gap-4">
+            <div className="rounded-xl bg-primary-foreground/15 p-3">
               <Leaf className="h-8 w-8" />
             </div>
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold">Plant-Based Recipes</h1>
-              <p className="text-white/80 text-sm sm:text-base mt-1">
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Plant-based recipes</h1>
+              <p className="mt-1 text-sm text-primary-foreground/80 sm:text-base">
                 Discover delicious, nutritious recipes for every meal
               </p>
             </div>
@@ -283,34 +294,37 @@ export default function RecipesPage() {
         </div>
       </div>
 
-      <div className="container-responsive py-6">
-        {/* Search and Filter Bar */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-6">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search recipes..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 h-12 bg-background"
-            />
-            {searchQuery && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 p-0"
-                onClick={() => setSearchQuery("")}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-          
-          <div className="flex gap-2">
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-[160px] h-12 bg-background">
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
+      {/* Search and Filter Bar */}
+      <div className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:top-[4.5rem] lg:top-20">
+        <div className="container-responsive py-3">
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search recipes..."
+                aria-label="Search recipes"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-11 bg-background pl-10"
+              />
+              {searchQuery && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 h-8 w-8 -translate-y-1/2 p-0"
+                  onClick={() => setSearchQuery("")}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+
+            <div className="flex gap-2">
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="h-11 w-[160px] bg-background" aria-label="Sort recipes">
+                  <SelectValue placeholder="Sort by" />
+                </SelectTrigger>
               <SelectContent>
                 {SORT_OPTIONS.map(option => (
                   <SelectItem key={option.value} value={option.value}>
@@ -322,12 +336,12 @@ export default function RecipesPage() {
             
             <Sheet>
               <SheetTrigger asChild>
-                <Button variant="outline" className="h-12 gap-2 bg-background">
+                <Button variant="outline" className="h-11 gap-2 bg-background">
                   <SlidersHorizontal className="h-4 w-4" />
                   Filters
-                  {hasActiveFilters && (
-                    <Badge className="ml-1 h-5 w-5 p-0 flex items-center justify-center bg-green-600 text-white">
-                      !
+                  {activeFilterCount > 0 && (
+                    <Badge className="ml-1 flex h-5 min-w-5 items-center justify-center border-transparent bg-primary px-1.5 text-primary-foreground">
+                      {activeFilterCount}
                     </Badge>
                   )}
                 </Button>
@@ -449,19 +463,23 @@ export default function RecipesPage() {
                   )}
                 </div>
               </SheetContent>
-            </Sheet>
+              </Sheet>
+            </div>
           </div>
         </div>
+      </div>
 
+      <div className="container-responsive py-6">
         {/* Active Filters Display */}
         {hasActiveFilters && (
-          <div className="flex flex-wrap gap-2 mb-6">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             {selectedCategory !== "all" && (
               <Badge variant="secondary" className="gap-1 pr-1">
                 {selectedCategory}
                 <Button
                   variant="ghost"
                   size="sm"
+                  aria-label={`Remove ${selectedCategory} category filter`}
                   className="h-4 w-4 p-0 hover:bg-transparent"
                   onClick={() => setSelectedCategory("all")}
                 >
@@ -471,10 +489,11 @@ export default function RecipesPage() {
             )}
             {selectedDiet !== "all" && (
               <Badge variant="secondary" className="gap-1 pr-1">
-                {selectedDiet}
+                {DIETARY_OPTIONS.find((option) => option.value === selectedDiet)?.label ?? selectedDiet}
                 <Button
                   variant="ghost"
                   size="sm"
+                  aria-label="Remove dietary filter"
                   className="h-4 w-4 p-0 hover:bg-transparent"
                   onClick={() => setSelectedDiet("all")}
                 >
@@ -482,26 +501,60 @@ export default function RecipesPage() {
                 </Button>
               </Badge>
             )}
-            {selectedAllergens.map(allergen => (
+            {selectedAllergens.map((allergen) => (
               <Badge key={allergen} variant="secondary" className="gap-1 pr-1">
                 No {allergen}
                 <Button
                   variant="ghost"
                   size="sm"
+                  aria-label={`Stop excluding ${allergen}`}
                   className="h-4 w-4 p-0 hover:bg-transparent"
-                  onClick={() => setSelectedAllergens(selectedAllergens.filter(a => a !== allergen))}
+                  onClick={() => setSelectedAllergens(selectedAllergens.filter((a) => a !== allergen))}
                 >
                   <X className="h-3 w-3" />
                 </Button>
               </Badge>
             ))}
+            {maxPrepTime < 120 && (
+              <Badge variant="secondary" className="gap-1 pr-1">
+                Under {maxPrepTime} min
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Remove prep time filter"
+                  className="h-4 w-4 p-0 hover:bg-transparent"
+                  onClick={() => setMaxPrepTime(120)}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            )}
+            {maxCalories < 1000 && (
+              <Badge variant="secondary" className="gap-1 pr-1">
+                Under {maxCalories} kcal
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Remove calorie filter"
+                  className="h-4 w-4 p-0 hover:bg-transparent"
+                  onClick={() => setMaxCalories(1000)}
+                >
+                  <X className="h-3 w-3" />
+                </Button>
+              </Badge>
+            )}
+            {activeFilterCount > 0 && (
+              <Button variant="ghost" size="sm" onClick={clearFilters} className="h-7 px-2 text-xs">
+                Clear all
+              </Button>
+            )}
           </div>
         )}
 
         {/* Results Count */}
-        <div className="flex items-center justify-between mb-6">
-          <p className="text-sm text-muted-foreground">
-            {loading ? "Loading..." : `${recipes.length} recipe${recipes.length !== 1 ? "s" : ""} found`}
+        <div className="mb-6 flex items-center justify-between">
+          <p className="text-sm text-muted-foreground" aria-live="polite">
+            {loading ? "Loading recipes..." : `${recipes.length} recipe${recipes.length !== 1 ? "s" : ""} found`}
           </p>
         </div>
 
@@ -539,29 +592,36 @@ export default function RecipesPage() {
             {recipes.map((recipe) => (
               <Card
                 key={recipe.id}
-                className="group overflow-hidden cursor-pointer hover:shadow-lg transition-all duration-300 bg-card"
+                className="group flex h-full cursor-pointer flex-col overflow-hidden bg-card transition-shadow duration-300 hover:shadow-lg"
                 onClick={() => {
                   setSelectedRecipe(recipe)
                   setIsDetailOpen(true)
                 }}
               >
-                <div className="relative h-48 overflow-hidden">
+                <div className="relative h-48 shrink-0 overflow-hidden">
                   {recipe.image_url ? (
                     <Image
                       src={recipe.image_url || "/placeholder.svg"}
                       alt={recipe.name}
                       fill
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-green-100 to-emerald-100 dark:from-green-900/30 dark:to-emerald-900/30 flex items-center justify-center">
-                      <ChefHat className="h-16 w-16 text-green-600/50" />
+                    <div className="flex h-full w-full items-center justify-center bg-secondary">
+                      <ChefHat className="h-16 w-16 text-primary/40" />
                     </div>
                   )}
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="absolute top-3 left-3 h-8 w-8 bg-white/80 hover:bg-white rounded-full"
+                    aria-label={
+                      favorites.has(recipe.id)
+                        ? `Remove ${recipe.name} from favorites`
+                        : `Save ${recipe.name} to favorites`
+                    }
+                    aria-pressed={favorites.has(recipe.id)}
+                    className="absolute left-3 top-3 h-8 w-8 rounded-full bg-background/90 hover:bg-background"
                     onClick={(e) => {
                       e.stopPropagation()
                       toggleFavorite(recipe.id)
@@ -569,25 +629,36 @@ export default function RecipesPage() {
                   >
                     <Heart
                       className={`h-4 w-4 ${
-                        favorites.has(recipe.id)
-                          ? "fill-red-500 text-red-500"
-                          : "text-gray-600"
+                        favorites.has(recipe.id) ? "fill-destructive text-destructive" : "text-muted-foreground"
                       }`}
                     />
                   </Button>
                 </div>
-                
+
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-lg line-clamp-1 group-hover:text-green-600 transition-colors">
-                    {recipe.name}
+                  <CardTitle className="text-lg">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setSelectedRecipe(recipe)
+                        setIsDetailOpen(true)
+                      }}
+                      className="line-clamp-2 rounded-sm text-left font-semibold transition-colors group-hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                    >
+                      {recipe.name}
+                    </button>
                   </CardTitle>
                   <CardDescription className="line-clamp-2">
                     {recipe.description || recipe.category}
                   </CardDescription>
                   {recipe.health_tags && recipe.health_tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2">
+                    <div className="mt-2 flex flex-wrap gap-1">
                       {recipe.health_tags.slice(0, 3).map((tag: string) => (
-                        <Badge key={tag} className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 hover:bg-emerald-100">
+                        <Badge
+                          key={tag}
+                          className="border-transparent bg-primary/10 text-xs text-primary hover:bg-primary/10"
+                        >
                           {tag}
                         </Badge>
                       ))}
@@ -599,8 +670,8 @@ export default function RecipesPage() {
                     </div>
                   )}
                 </CardHeader>
-                
-                <CardContent>
+
+                <CardContent className="mt-auto">
                   <div className="flex items-center gap-4 text-sm text-muted-foreground">
                     {recipe.prep_time_minutes && (
                       <div className="flex items-center gap-1">
@@ -645,13 +716,17 @@ export default function RecipesPage() {
                     variant="ghost"
                     size="icon"
                     className="shrink-0"
+                    aria-label={
+                      favorites.has(selectedRecipe.id)
+                        ? `Remove ${selectedRecipe.name} from favorites`
+                        : `Save ${selectedRecipe.name} to favorites`
+                    }
+                    aria-pressed={favorites.has(selectedRecipe.id)}
                     onClick={() => toggleFavorite(selectedRecipe.id)}
                   >
                     <Heart
                       className={`h-5 w-5 ${
-                        favorites.has(selectedRecipe.id)
-                          ? "fill-red-500 text-red-500"
-                          : "text-muted-foreground"
+                        favorites.has(selectedRecipe.id) ? "fill-destructive text-destructive" : "text-muted-foreground"
                       }`}
                     />
                   </Button>
@@ -673,7 +748,7 @@ export default function RecipesPage() {
               <div className="flex flex-wrap gap-4 py-4 border-b">
                 {selectedRecipe.prep_time_minutes && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Clock className="h-4 w-4 text-green-600" />
+                    <Clock className="h-4 w-4 text-primary" />
                     <span>{selectedRecipe.prep_time_minutes} minutes</span>
                   </div>
                 )}
@@ -786,7 +861,7 @@ export default function RecipesPage() {
                   <ul className="space-y-2">
                     {selectedRecipe.ingredients.map((ing, idx) => (
                       <li key={idx} className="flex items-center gap-2 text-sm">
-                        <span className="w-2 h-2 rounded-full bg-green-500" />
+                        <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />
                         <span>
                           {ing.amount} {ing.unit} {ing.name}
                         </span>
@@ -805,7 +880,7 @@ export default function RecipesPage() {
                       .sort((a, b) => a.step - b.step)
                       .map((instruction) => (
                         <li key={instruction.step} className="flex gap-4">
-                          <span className="flex-shrink-0 w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 flex items-center justify-center font-semibold text-sm">
+                          <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
                             {instruction.step}
                           </span>
                           <p className="text-sm leading-relaxed pt-1">{instruction.text}</p>
@@ -835,7 +910,7 @@ export default function RecipesPage() {
                   <h4 className="font-semibold mb-3">Daily Dozen Categories</h4>
                   <div className="flex flex-wrap gap-2">
                     {selectedRecipe.daily_dozen_categories.map(cat => (
-                      <Badge key={cat} variant="secondary" className="bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
+                      <Badge key={cat} className="border-transparent bg-primary/10 text-primary hover:bg-primary/10">
                         {cat}
                       </Badge>
                     ))}
@@ -852,9 +927,9 @@ export default function RecipesPage() {
                     rel="noopener noreferrer"
                     className="flex-1"
                   >
-                    <Button className="w-full bg-green-600 hover:bg-green-700">
+                    <Button className="w-full">
                       <ExternalLink className="mr-2 h-4 w-4" />
-                      View Full Recipe
+                      View full recipe
                     </Button>
                   </a>
                 )}

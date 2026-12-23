@@ -69,6 +69,9 @@ export function OnboardingWizard({ user, initialBodyOrgans = [] }: OnboardingWiz
     (item) => !ALLERGENS.some((defaultAllergen) => defaultAllergen.toLowerCase() === item.toLowerCase()),
   )
 
+  const needsMealSelection = mealsPerDay.length === 0
+  const canContinue = !needsMealSelection
+
   const addCustomAllergen = () => {
     const value = customAllergen.trim()
     if (!value) return
@@ -172,6 +175,7 @@ export function OnboardingWizard({ user, initialBodyOrgans = [] }: OnboardingWiz
             size="sm"
             onClick={skipOnboarding}
             disabled={saving}
+            title="You can finish personalization later from Account → Preferences"
             className="text-muted-foreground hover:text-foreground"
           >
             Skip for now
@@ -191,7 +195,15 @@ export function OnboardingWizard({ user, initialBodyOrgans = [] }: OnboardingWiz
               can update everything later in Account &rarr; Preferences.
             </p>
 
-            <div className="mt-6 lg:hidden">
+            <div
+              className="mt-6 lg:hidden"
+              role="progressbar"
+              aria-label="Setup progress"
+              aria-valuemin={1}
+              aria-valuemax={STEPS.length}
+              aria-valuenow={currentStep + 1}
+              aria-valuetext={`Step ${currentStep + 1} of ${STEPS.length}: ${STEPS[currentStep].label}`}
+            >
               <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
                 <span>
                   Step {currentStep + 1} of {STEPS.length}
@@ -263,7 +275,14 @@ export function OnboardingWizard({ user, initialBodyOrgans = [] }: OnboardingWiz
           </aside>
 
           <Card className="overflow-hidden border-emerald-100 shadow-sm dark:border-emerald-900">
-            <div className="h-1 w-full bg-emerald-100 dark:bg-emerald-900" aria-hidden="true">
+            <div
+              className="h-1 w-full bg-emerald-100 dark:bg-emerald-900"
+              role="progressbar"
+              aria-label="Setup progress"
+              aria-valuemin={1}
+              aria-valuemax={STEPS.length}
+              aria-valuenow={currentStep + 1}
+            >
               <div
                 className="h-full bg-emerald-600 transition-all duration-300"
                 style={{ width: `${((currentStep + 1) / STEPS.length) * 100}%` }}
@@ -576,6 +595,12 @@ export function OnboardingWizard({ user, initialBodyOrgans = [] }: OnboardingWiz
                     </div>
                   )}
 
+                  {needsMealSelection && (
+                    <p id="meal-selection-hint" role="alert" className="mt-6 text-sm font-medium text-destructive">
+                      Choose at least one meal to continue.
+                    </p>
+                  )}
+
                   <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
                     <Button
                       type="button"
@@ -592,6 +617,8 @@ export function OnboardingWizard({ user, initialBodyOrgans = [] }: OnboardingWiz
                       <Button
                         type="button"
                         onClick={() => setCurrentStep((step) => Math.min(STEPS.length - 1, step + 1))}
+                        disabled={!canContinue}
+                        aria-describedby={needsMealSelection ? "meal-selection-hint" : undefined}
                         className="bg-emerald-600 text-white hover:bg-emerald-700"
                       >
                         Continue
@@ -601,7 +628,8 @@ export function OnboardingWizard({ user, initialBodyOrgans = [] }: OnboardingWiz
                       <Button
                         type="button"
                         onClick={handleFinish}
-                        disabled={saving}
+                        disabled={saving || needsMealSelection}
+                        aria-describedby={needsMealSelection ? "meal-selection-hint" : undefined}
                         className="bg-emerald-600 text-white hover:bg-emerald-700"
                       >
                         {saving ? (
