@@ -296,6 +296,7 @@ export interface Database {
           username: string
           display_name: string | null
           avatar_url: string | null
+          body_organs: string[] | null
           is_admin: boolean
           created_at: string
           updated_at: string
@@ -305,6 +306,7 @@ export interface Database {
           username: string
           display_name?: string | null
           avatar_url?: string | null
+          body_organs?: string[] | null
           is_admin?: boolean
           created_at?: string
           updated_at?: string
@@ -314,6 +316,7 @@ export interface Database {
           username?: string
           display_name?: string | null
           avatar_url?: string | null
+          body_organs?: string[] | null
           is_admin?: boolean
           created_at?: string
           updated_at?: string

@@ -29,7 +29,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const protectedRoutes = ["/account", "/protected"]
+  const protectedRoutes = ["/account", "/protected", "/onboarding"]
   const authRoutes = ["/auth/confirm", "/auth/signup-success", "/auth/login", "/auth/signup"]
   const isProtectedRoute = protectedRoutes.some((route) => request.nextUrl.pathname.startsWith(route))
   const isAuthRoute = authRoutes.some((route) => request.nextUrl.pathname.startsWith(route))
