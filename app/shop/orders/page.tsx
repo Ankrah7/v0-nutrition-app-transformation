@@ -440,7 +440,7 @@ export default function OrdersPage() {
 
           {/* Actions */}
           <div className="flex gap-2">
-            {["pending", "confirmed"].includes(order.status) && (
+            {["pending", "confirmed"].includes(order.status) && !["paid", "completed"].includes(order.payment_status) && (
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button variant="destructive" className="flex-1" disabled={cancellingId === order.id}>
@@ -459,8 +459,7 @@ export default function OrdersPage() {
                     <AlertDialogTitle>Cancel this order?</AlertDialogTitle>
                     <AlertDialogDescription>
                       This will cancel order #{order.order_number}. This action cannot be undone.
-                      {order.payment_status === "paid" &&
-                        " Any payment made will be refunded according to our refund policy."}
+
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

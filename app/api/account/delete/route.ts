@@ -1,18 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient as createAdminClient } from "@supabase/supabase-js"
-import { createClient as createServerSupabase } from "@/lib/supabase/server"
+import { authenticatedRequest } from "@/lib/supabase/request"
 
 // DELETE: Permanently delete the currently authenticated user's account
 export async function DELETE(_request: NextRequest) {
   try {
-    // Verify the requesting user from their session cookies
-    const supabase = await createServerSupabase()
-    const {
-      data: { user },
-      error: authError,
-    } = await supabase.auth.getUser()
-
-    if (authError || !user) {
+    const { user, client } = await authenticatedRequest(_request)
+    if (!user || !client) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 })
     }
 
@@ -69,7 +63,7 @@ export async function DELETE(_request: NextRequest) {
     }
 
     // Clear the current session
-    await supabase.auth.signOut()
+    if (!_request.headers.has("authorization")) await client.auth.signOut()
 
     return NextResponse.json({ success: true })
   } catch (error) {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
 import crypto from "crypto"
+import { settleOrderPayment } from "@/lib/orders/settle-payment"
 
 // Use service role for webhook to bypass RLS
 const supabase = createClient(
@@ -90,23 +91,17 @@ async function handleChargeSuccess(data: any) {
     })
     .eq("id", transaction.id)
 
-  // Update order status
-  await supabase
-    .from("orders")
-    .update({
-      payment_status: "completed",
-      status: "confirmed",
-      confirmed_at: new Date().toISOString()
-    })
-    .eq("id", transaction.order_id)
+  const orderStatus = await settleOrderPayment(supabase, transaction.order_id)
 
   // Add order status history
   await supabase
     .from("order_status_history")
     .insert({
       order_id: transaction.order_id,
-      status: "confirmed",
-      notes: `Payment of GHS ${amount} received via ${data.channel}`
+      status: orderStatus,
+      notes: orderStatus === "cancelled"
+        ? `Payment of GHS ${amount} received after cancellation. Manual refund review required.`
+        : `Payment of GHS ${amount} received via ${data.channel}`
     })
 
   // Create notification for user
@@ -152,11 +147,14 @@ async function handleChargeFailed(data: any) {
     })
     .eq("id", transaction.id)
 
-  // Update order payment status
+  // Update order payment status. An order can have several payment attempts, so a
+  // late failure for one attempt must not downgrade an order that is already paid
+  // (that would make a paid order customer-cancellable as "unpaid").
   await supabase
     .from("orders")
     .update({ payment_status: "failed" })
     .eq("id", transaction.order_id)
+    .or("payment_status.is.null,payment_status.not.in.(paid,completed,refunded)")
 
   console.log(`Payment failed for order: ${transaction.order_id}`)
 }

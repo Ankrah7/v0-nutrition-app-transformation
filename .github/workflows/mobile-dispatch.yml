@@ -1,0 +1,68 @@
+# FALLBACK scheduler for the mobile push dispatcher.
+# The primary scheduler is Supabase Cron (scripts/mobile_dispatch_cron.sql).
+# Enable only ONE of them. See MOBILE_DISPATCH_SCHEDULER.md.
+#
+# Scheduled runs only happen when the repository variable
+# MOBILE_DISPATCH_SCHEDULER is set to "github". Manual runs (workflow_dispatch)
+# always work, which is useful for testing.
+#
+# Required repository secret: CRON_SECRET (same value as in Vercel).
+# Optional repository variable: MOBILE_DISPATCH_URL (defaults to production).
+#
+# GitHub's minimum schedule interval is 5 minutes, so each run calls the
+# endpoint once per minute, five times. GitHub may delay or skip scheduled runs
+# under load, so expect occasional gaps.
+
+name: Mobile push dispatcher
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mobile-push-dispatch
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: github.event_name == 'workflow_dispatch' || vars.MOBILE_DISPATCH_SCHEDULER == 'github'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Call dispatcher once per minute (5 calls)
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DISPATCH_URL: ${{ vars.MOBILE_DISPATCH_URL || 'https://companion.vitavegehealth.org/api/notifications/mobile-dispatch' }}
+        run: |
+          set -uo pipefail
+          if [ -z "${CRON_SECRET:-}" ]; then
+            echo "::error::Repository secret CRON_SECRET is not set."
+            exit 1
+          fi
+
+          failures=0
+          for i in 1 2 3 4 5; do
+            started=$(date +%s)
+            # Send the header via stdin so the secret never appears in the process list.
+            status=$(printf 'Authorization: Bearer %s\n' "$CRON_SECRET" \
+              | curl -sS -o response.json -w '%{http_code}' --max-time 70 -H @- "$DISPATCH_URL") || status="000"
+            echo "Call $i: HTTP $status $(head -c 200 response.json 2>/dev/null || true)"
+            case "$status" in
+              2*) ;;
+              *) failures=$((failures + 1)) ;;
+            esac
+
+            if [ "$i" -lt 5 ]; then
+              elapsed=$(( $(date +%s) - started ))
+              [ "$elapsed" -lt 60 ] && sleep $(( 60 - elapsed ))
+            fi
+          done
+          rm -f response.json
+
+          if [ "$failures" -gt 0 ]; then
+            echo "::error::$failures of 5 dispatcher calls failed."
+            exit 1
+          fi
