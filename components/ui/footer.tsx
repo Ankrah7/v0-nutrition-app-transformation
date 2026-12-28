@@ -185,6 +185,20 @@ export function Footer() {
           <p className="text-xs sm:text-sm text-green-200 mt-2 opacity-80">
             Empowering Healthier Lives Through Quality Healthcare & Plant-based Nutrition
           </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-4 mt-4 text-xs sm:text-sm text-green-100">
+            <Link href="/privacy" className="hover:text-white hover:underline">
+              Privacy Policy
+            </Link>
+            <span className="opacity-50">·</span>
+            <Link href="/terms" className="hover:text-white hover:underline">
+              Terms of Service
+            </Link>
+            <span className="opacity-50">·</span>
+            <Link href="/delete-account" className="hover:text-white hover:underline">
+              Delete Account
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
