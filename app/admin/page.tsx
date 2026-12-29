@@ -1,9 +1,9 @@
 "use client"
 
 import type React from "react"
-import { Suspense } from "react"
+import { Fragment, Suspense } from "react"
 import { useState, useEffect, useMemo, useCallback } from "react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -385,6 +385,7 @@ const FACTSHEET_CATEGORIES = [
 
 function AdminPanelContent() {
   const router = useRouter()
+  const pathname = usePathname()
   const { toast } = useToast()
   const supabase = useMemo(() => createClient(), [])
 
@@ -785,18 +786,19 @@ function AdminPanelContent() {
   }
 
 const navItems = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { id: "users", label: "Users", icon: Users },
-  { id: "recipes", label: "Recipes", icon: UtensilsCrossed },
-  { id: "menu", label: "Menu Items", icon: ShoppingCart },
-  { id: "meal-plans", label: "Meal Plans", icon: CalendarDays },
-{ id: "blog", label: "Blog Posts", icon: BookOpen },
-    { id: "books", label: "Book Recommendations", icon: Library },
-    { id: "factsheets", label: "Factsheets", icon: FileText },
-    { id: "ordering_methods", label: "Ordering Methods", icon: ShoppingCart },
-    { id: "ecommerce", label: "E-Commerce", icon: Package, href: "/admin/ecommerce" },
-  { id: "grocery", label: "Grocery Lists", icon: Package },
-  { id: "settings", label: "App Settings", icon: Settings },
+  { id: "dashboard", label: "Dashboard", group: "Overview", icon: LayoutDashboard },
+  { id: "users", label: "Users", group: "Overview", icon: Users },
+  { id: "recipes", label: "Recipes", group: "Content", icon: UtensilsCrossed },
+  { id: "menu", label: "Menu Items", group: "Content", icon: ShoppingCart },
+  { id: "meal-plans", label: "Meal Plans", group: "Content", icon: CalendarDays },
+  { id: "blog", label: "Blog Posts", group: "Content", icon: BookOpen },
+  { id: "books", label: "Book Recommendations", group: "Content", icon: Library },
+  { id: "factsheets", label: "Factsheets", group: "Content", icon: FileText },
+  { id: "faq", label: "FAQ Management", group: "Content", icon: FileText, href: "/admin/faq" },
+  { id: "grocery", label: "Grocery Lists", group: "Commerce", icon: Package },
+  { id: "ordering_methods", label: "Ordering Methods", group: "Commerce", icon: ShoppingCart },
+  { id: "ecommerce", label: "E-commerce Operations", group: "Commerce", icon: Package, href: "/admin/ecommerce" },
+  { id: "settings", label: "App Settings", group: "System", icon: Settings },
 ]
 
   if (loading) {
@@ -860,40 +862,42 @@ const navItems = [
           </div>
         </div>
 
-        <nav className="p-4 space-y-1">
-          {navItems.map((item) => {
-            if (item.href) {
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200 hover:bg-muted text-muted-foreground hover:text-foreground"
-                >
-                  <item.icon className="h-5 w-5" />
-                  <span className="font-medium">{item.label}</span>
-                  <ExternalLink className="h-3 w-3 ml-auto opacity-50" />
-                </a>
-              )
-            }
+        <nav aria-label="Admin sections" className="flex max-h-[calc(100vh-13rem)] flex-col gap-1 overflow-y-auto p-4">
+          {navItems.map((item, index) => {
+            const startsGroup = index === 0 || navItems[index - 1].group !== item.group
+            const isActive = activeTab === item.id || (item.href !== undefined && pathname === item.href)
             return (
-              <button
-                key={item.id}
-                onClick={() => {
-                  setActiveTab(item.id)
-                  setSidebarOpen(false)
-                }}
-                className={`
-                w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200
-                ${
-                  activeTab === item.id
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
-                    : "hover:bg-muted text-muted-foreground hover:text-foreground"
-                }
-              `}
-              >
-                <item.icon className="h-5 w-5" />
-                <span className="font-medium">{item.label}</span>
-              </button>
+              <Fragment key={item.id}>
+                {startsGroup && (
+                  <p className={`px-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground ${index === 0 ? "pb-1" : "pt-5 pb-1"}`}>
+                    {item.group}
+                  </p>
+                )}
+                {item.href ? (
+                  <a
+                    href={item.href}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                  >
+                    <item.icon className="h-5 w-5 shrink-0" />
+                    <span className="font-medium">{item.label}</span>
+                    <ExternalLink className="ml-auto h-3 w-3 opacity-60" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id)
+                      setSidebarOpen(false)
+                    }}
+                    aria-current={activeTab === item.id ? "page" : undefined}
+                    className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${activeTab === item.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+                  >
+                    <item.icon className="h-5 w-5 shrink-0" />
+                    <span className="font-medium">{item.label}</span>
+                  </button>
+                )}
+              </Fragment>
             )
           })}
         </nav>
@@ -945,20 +949,22 @@ const navItems = [
 
           {activeTab === "dashboard" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
                 {[
                   {
                     label: "Total Users",
                     value: stats.totalUsers,
                     sub: `${stats.activeAdmins} admins`,
                     icon: Users,
-                    color: "text-green-500",
+                    color: "text-primary",
                   },
-                  { label: "Recipes", value: stats.totalRecipes, icon: UtensilsCrossed, color: "text-green-500" },
-                  { label: "Menu Items", value: stats.totalMenuItems, icon: ShoppingCart, color: "text-orange-500" },
-                  { label: "Meal Plans", value: stats.totalMealPlans, icon: CalendarDays, color: "text-emerald-500" },
-                  { label: "Grocery Lists", value: stats.totalGroceryLists, icon: Package, color: "text-pink-500" },
-                  { label: "Blog Posts", value: stats.totalBlogPosts, icon: BookOpen, color: "text-teal-500" },
+                  { label: "Recipes", value: stats.totalRecipes, icon: UtensilsCrossed, color: "text-primary" },
+                  { label: "Menu Items", value: stats.totalMenuItems, icon: ShoppingCart, color: "text-primary" },
+                  { label: "Meal Plans", value: stats.totalMealPlans, icon: CalendarDays, color: "text-primary" },
+                  { label: "Grocery Lists", value: stats.totalGroceryLists, icon: Package, color: "text-primary" },
+                  { label: "Blog Posts", value: stats.totalBlogPosts, icon: BookOpen, color: "text-primary" },
+                  { label: "Books", value: books.length, icon: Library, color: "text-primary" },
+                  { label: "Factsheets", value: factsheets.length, icon: FileText, color: "text-primary" },
                 ].map((stat) => (
                   <Card key={stat.label} className="overflow-hidden">
                     <CardHeader className="pb-2">
@@ -974,6 +980,47 @@ const navItems = [
                   </Card>
                 ))}
               </div>
+
+              <Card>
+                <CardHeader className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <CardTitle>Recent additions</CardTitle>
+                    <CardDescription>Jump straight into the latest tools and content areas.</CardDescription>
+                  </div>
+                  <Badge variant="secondary" className="w-fit">6 admin areas</Badge>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {[
+                      { label: "Grocery catalog", detail: "Manage products and availability", icon: ShoppingBag, action: () => setActiveTab("grocery") },
+                      { label: "Nutrition scanner", detail: appSettings.nutrition_scanner_enabled ? "Feature is live" : "Feature is currently off", icon: ScanLine, action: () => setActiveTab("settings"), status: appSettings.nutrition_scanner_enabled ? "Live" : "Off" },
+                      { label: "Ordering methods", detail: "Configure checkout options", icon: ShoppingCart, action: () => setActiveTab("ordering_methods") },
+                      { label: "Books & factsheets", detail: `${books.length} books · ${factsheets.length} factsheets`, icon: Library, action: () => setActiveTab("books") },
+                      { label: "FAQ management", detail: "Maintain customer help content", icon: FileText, action: () => router.push("/admin/faq") },
+                      { label: "E-commerce operations", detail: "Orders, stock, stores and promos", icon: Package, action: () => router.push("/admin/ecommerce") },
+                    ].map((item) => (
+                      <button
+                        key={item.label}
+                        type="button"
+                        onClick={item.action}
+                        className="group flex min-h-20 items-center gap-3 rounded-xl border bg-card p-4 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <item.icon className="size-5" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2 font-medium text-foreground">
+                            {item.label}
+                            {item.status && <Badge variant={appSettings.nutrition_scanner_enabled ? "default" : "outline"}>{item.status}</Badge>}
+                          </span>
+                          <span className="mt-1 block text-sm text-muted-foreground">{item.detail}</span>
+                        </span>
+                        <ExternalLink className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                      </button>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
 
               <div className="grid lg:grid-cols-2 gap-6">
                 <Card>
