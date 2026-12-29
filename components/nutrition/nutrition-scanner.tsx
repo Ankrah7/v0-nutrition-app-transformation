@@ -116,7 +116,7 @@ export function NutritionScanner({ products, initialProduct = null, isSignedIn }
           Scan another
         </Button>
 
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary">
             {selected.brand || selected.category || "Packaged food"}
           </p>
@@ -160,11 +160,11 @@ export function NutritionScanner({ products, initialProduct = null, isSignedIn }
         </div>
 
         <div className="space-y-2">
-          <Button className="h-11 w-full rounded-xl" onClick={() => setStage(2)}>
+          <Button className="h-11 w-full rounded-full hover:bg-brand-hover" onClick={() => setStage(2)}>
             Continue to log
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Button>
-          <Button asChild variant="outline" className="h-11 w-full rounded-xl">
+          <Button asChild variant="outline" className="h-11 w-full rounded-full hover:bg-brand-hover">
             <Link href="/nutrition-scanner">
               Open full scanner
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -180,7 +180,7 @@ export function NutritionScanner({ products, initialProduct = null, isSignedIn }
       <div className="space-y-4">
         <StepIndicator steps={STEPS} current={2} label="Scan progress" />
 
-        <div className="rounded-2xl border border-border bg-card p-5">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary">Ready to log</p>
           <h3 className="mt-1 text-lg font-semibold leading-snug text-foreground">{selected.name}</h3>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -190,18 +190,18 @@ export function NutritionScanner({ products, initialProduct = null, isSignedIn }
 
         <div className="space-y-2">
           {isSignedIn ? (
-            <Button asChild className="h-11 w-full rounded-xl">
+            <Button asChild className="h-11 w-full rounded-full hover:bg-brand-hover">
               <Link href="/fiber-tracker">Log in fiber tracker</Link>
             </Button>
           ) : (
-            <Button asChild className="h-11 w-full rounded-xl">
+            <Button asChild className="h-11 w-full rounded-full hover:bg-brand-hover">
               <Link href="/auth/signup">Create a free account to log</Link>
             </Button>
           )}
-          <Button asChild variant="outline" className="h-11 w-full rounded-xl">
+          <Button asChild variant="outline" className="h-11 w-full rounded-full hover:bg-brand-hover">
             <Link href="/nutrition-scanner">Log with full scanner</Link>
           </Button>
-          <Button variant="ghost" onClick={resetScan} className="h-11 w-full rounded-xl">
+          <Button variant="ghost" onClick={resetScan} className="h-11 w-full rounded-full hover:bg-brand-hover">
             Scan another item
           </Button>
         </div>
@@ -222,7 +222,7 @@ export function NutritionScanner({ products, initialProduct = null, isSignedIn }
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent"
               aria-hidden="true"
             />
             <Input
@@ -278,7 +278,7 @@ export function NutritionScanner({ products, initialProduct = null, isSignedIn }
         )}
       </div>
 
-      <Button asChild variant="outline" className="h-11 w-full rounded-xl">
+      <Button asChild variant="outline" className="h-11 w-full rounded-full hover:bg-brand-hover">
         <Link href="/nutrition-scanner">
           Open full scanner
           <ExternalLink className="h-4 w-4" aria-hidden="true" />

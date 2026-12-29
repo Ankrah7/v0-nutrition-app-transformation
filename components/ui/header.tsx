@@ -13,7 +13,7 @@ import { SearchDialog } from "@/components/ui/search-dialog"
 import { Button } from "@/components/ui/button"
 
 const navLinkClass =
-  "flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground xl:px-3"
+  "flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-foreground/75 transition-colors hover:bg-secondary hover:text-foreground xl:px-3.5"
 
 const mealLinks = [
   { href: "/meal-planner", label: "Planner" },
@@ -76,7 +76,7 @@ export function Header() {
   const closeMenu = () => setIsMenuOpen(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="container-responsive">
         <div className="flex h-16 items-center justify-between lg:h-20">
           <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="VitaVege home">
@@ -163,10 +163,10 @@ export function Header() {
                 />
               ) : (
                 <div className="ml-1 flex items-center gap-1.5">
-                  <Button asChild variant="ghost" size="sm" className="h-9 px-3">
+                  <Button asChild variant="ghost" size="sm" className="h-9 rounded-full px-4">
                     <Link href="/auth/login">Sign in</Link>
                   </Button>
-                  <Button asChild size="sm" className="h-9 px-4">
+                  <Button asChild size="sm" className="h-9 rounded-full px-4 hover:bg-brand-hover">
                     <Link href="/auth/signup">Get started</Link>
                   </Button>
                 </div>

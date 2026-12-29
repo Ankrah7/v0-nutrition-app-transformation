@@ -11,7 +11,7 @@ export function SectionHeading({ id, title, subtitle, action }: SectionHeadingPr
   return (
     <div className="mb-4 flex items-end justify-between gap-3">
       <div className="min-w-0">
-        <h2 id={id} className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+        <h2 id={id} className="text-xl font-bold tracking-tight text-foreground text-balance sm:text-2xl">
           {title}
         </h2>
         {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}

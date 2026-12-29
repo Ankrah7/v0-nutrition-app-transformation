@@ -83,9 +83,9 @@ export default function UserProfileDropdown({
       {/* Profile Button */}
       <button
         onClick={() => setIsProfileOpen(!isProfileOpen)}
-        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-100 hover:bg-green-200 text-green-900 transition-all duration-300 hover:scale-105"
+        className="flex items-center gap-2 rounded-full border border-border bg-card py-1.5 pl-2 pr-3 text-foreground transition-colors hover:bg-secondary"
       >
-        <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white font-semibold text-sm">
+        <div className="flex size-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
           {displayInitial}
         </div>
         <ChevronDown className={`h-4 w-4 transition-transform ${isProfileOpen ? "rotate-180" : ""}`} />
@@ -93,18 +93,18 @@ export default function UserProfileDropdown({
 
       {/* Dropdown Menu */}
       {isProfileOpen && (
-        <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-green-200 overflow-hidden animate-slide-up z-50">
-          <div className="px-4 py-3 border-b border-green-100 bg-green-50">
-            <p className="text-xs text-green-600 font-medium">LOGGED IN AS</p>
-            <p className="text-sm font-semibold text-green-900 truncate">{shownName}</p>
-            {username && <p className="text-xs text-green-600 mt-0.5">@{username}</p>}
+        <div className="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl border border-border bg-card shadow-large animate-slide-up z-50">
+          <div className="border-b border-border bg-secondary px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Logged in as</p>
+            <p className="truncate text-sm font-semibold text-foreground">{shownName}</p>
+            {username && <p className="mt-0.5 text-xs text-muted-foreground">@{username}</p>}
           </div>
 
           {/* Menu Items */}
           <div className="py-2">
             <Link
               href="/account"
-              className="flex items-center gap-3 px-4 py-2 text-sm text-green-700 hover:bg-green-50 transition-colors"
+              className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-secondary"
               onClick={() => setIsProfileOpen(false)}
             >
               <Settings className="h-4 w-4" />
@@ -115,7 +115,7 @@ export default function UserProfileDropdown({
                 handleLogout()
                 setIsProfileOpen(false)
               }}
-              className="w-full flex items-center gap-3 px-4 py-2 text-sm text-red-700 hover:bg-red-50 transition-colors"
+              className="flex w-full items-center gap-3 px-4 py-2.5 text-sm text-destructive transition-colors hover:bg-destructive/5"
             >
               <LogOut className="h-4 w-4" />
               Logout

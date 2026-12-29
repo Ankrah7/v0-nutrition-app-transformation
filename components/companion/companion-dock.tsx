@@ -53,7 +53,7 @@ export function CompanionDock({
       <div
         role="group"
         aria-label="Nutrition companion tools"
-        className="fixed bottom-20 right-4 z-40 flex items-center gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg backdrop-blur md:bottom-6 md:right-6"
+        className="fixed bottom-20 right-4 z-40 flex items-center gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg backdrop-blur md:bottom-2 md:right-6"
       >
         {dockButton("chat", "Chat", MessageCircle)}
         {dockButton("scanner", "Scanner", Scan)}
