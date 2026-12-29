@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { ExternalLink, Bot, Sparkles, Plus } from "lucide-react"
 import Link from "next/link"
+import { NutritionChat } from "@/components/nutrition-chat"
 
 export const metadata = {
   title: "AI Chat - VitaVege Health & Nutrition",
@@ -77,6 +78,11 @@ export default function AIChatPage() {
               Get instant answers to your nutrition and health questions from trusted AI assistants. Choose your
               preferred source below.
             </p>
+          </div>
+
+          {/* Nutrition Assistant Chat */}
+          <div className="mx-auto mb-12 sm:mb-16 max-w-3xl px-4 sm:px-6">
+            <NutritionChat />
           </div>
 
           {/* Active Chat Options */}
