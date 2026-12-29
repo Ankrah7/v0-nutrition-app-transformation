@@ -381,18 +381,18 @@ export default function DashboardPage() {
           </Card>
 
           {/* Hydration Card - Interactive */}
-          <Card className="border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
+          <Card className="border-green-200 dark:border-green-800 hover:shadow-md transition-shadow">
             <CardContent className="pt-4 sm:pt-6 px-3 sm:px-6">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-1.5 sm:gap-2">
-                  <div className="p-1.5 sm:p-2 rounded-full bg-blue-100 dark:bg-blue-900">
-                    <Droplets className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600 dark:text-blue-400" />
+                  <div className="p-1.5 sm:p-2 rounded-full bg-green-100 dark:bg-green-900">
+                    <Droplets className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-green-600 dark:text-green-400" />
                   </div>
                   <span className="font-medium text-xs sm:text-sm lg:text-base">Hydration</span>
                 </div>
-                <span className="text-lg sm:text-xl lg:text-2xl font-bold text-blue-600">{waterPercent}%</span>
+                <span className="text-lg sm:text-xl lg:text-2xl font-bold text-green-600">{waterPercent}%</span>
               </div>
-              <Progress value={waterPercent} className="h-1.5 sm:h-2 [&>div]:bg-blue-500" />
+              <Progress value={waterPercent} className="h-1.5 sm:h-2 [&>div]:bg-green-500" />
               <div className="flex justify-between items-center mt-1.5 sm:mt-2">
                 <p className="text-[10px] sm:text-xs text-muted-foreground">
                   {dailyMetrics.waterGlasses} of {dailyMetrics.waterGoal} glasses
@@ -488,9 +488,9 @@ export default function DashboardPage() {
                 </div>
                 <span className="font-bold text-base sm:text-lg">{weeklyStats.avgFiberIntake}g</span>
               </div>
-              <div className="flex items-center justify-between p-2 sm:p-3 bg-blue-50 dark:bg-blue-950/50 rounded-lg">
+              <div className="flex items-center justify-between p-2 sm:p-3 bg-green-50 dark:bg-green-950/50 rounded-lg">
                 <div className="flex items-center gap-2 sm:gap-3">
-                  <Droplets className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
+                  <Droplets className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
                   <span className="text-xs sm:text-sm">Avg. Daily Water</span>
                 </div>
                 <span className="font-bold text-base sm:text-lg">{weeklyStats.avgWaterIntake} glasses</span>

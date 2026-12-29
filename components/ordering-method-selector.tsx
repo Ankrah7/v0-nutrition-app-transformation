@@ -102,7 +102,7 @@ export function OrderingMethodSelector({ value, onChange, disabled = false, auto
   if (methods.length === 1) {
     const method = methods[0]
     return (
-      <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+      <Card className="bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800">
         <CardHeader>
           <CardTitle className="text-lg">How to Order</CardTitle>
         </CardHeader>

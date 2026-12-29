@@ -221,7 +221,7 @@ export function QuickActionsFAB() {
       label: "Scan Food",
       description: appSettings.nutrition_scanner_enabled ? "Analyze nutrition" : "Coming Soon",
       icon: Scan,
-      color: appSettings.nutrition_scanner_enabled ? "bg-violet-500 hover:bg-violet-600" : "bg-gray-400",
+      color: appSettings.nutrition_scanner_enabled ? "bg-emerald-500 hover:bg-emerald-600" : "bg-gray-400",
       href: appSettings.nutrition_scanner_enabled ? "/nutrition-scanner" : undefined,
       disabled: !appSettings.nutrition_scanner_enabled,
     },
@@ -287,8 +287,8 @@ export function QuickActionsFAB() {
         >
           <div className="space-y-2">
             {/* Water Quick Action with inline controls */}
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30">
-              <div className="p-2.5 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 shadow-lg shadow-blue-500/20">
+            <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-green-50 to-teal-50 dark:from-green-950/30 dark:to-teal-950/30">
+              <div className="p-2.5 rounded-xl bg-gradient-to-br from-green-500 to-teal-500 shadow-lg shadow-green-500/20">
                 <Droplets className="h-5 w-5 text-white" />
               </div>
               <div className="flex-1">
@@ -490,7 +490,7 @@ export function QuickActionsFAB() {
               strokeWidth="3"
               strokeDasharray={`${(waterCount / waterGoal) * 157} 157`}
               strokeLinecap="round"
-              className="text-blue-500"
+              className="text-green-500"
             />
           </svg>
         </div>

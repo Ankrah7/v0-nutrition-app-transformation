@@ -318,14 +318,14 @@ export function FavoritesSection() {
                   <p className="text-xs text-muted-foreground">Calories</p>
                 </div>
                 <div className="text-center">
-                  <div className="flex items-center justify-center gap-1 text-blue-600">
+                  <div className="flex items-center justify-center gap-1 text-green-600">
                     <Clock className="h-4 w-4" />
                     <span className="font-semibold">{selectedRecipe.prep_time_minutes || 0}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">Minutes</p>
                 </div>
                 <div className="text-center">
-                  <div className="flex items-center justify-center gap-1 text-purple-600">
+                  <div className="flex items-center justify-center gap-1 text-emerald-600">
                     <Users className="h-4 w-4" />
                     <span className="font-semibold">{selectedRecipe.servings || 1}</span>
                   </div>

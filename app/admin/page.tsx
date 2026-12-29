@@ -951,11 +951,11 @@ const navItems = [
                     value: stats.totalUsers,
                     sub: `${stats.activeAdmins} admins`,
                     icon: Users,
-                    color: "text-blue-500",
+                    color: "text-green-500",
                   },
                   { label: "Recipes", value: stats.totalRecipes, icon: UtensilsCrossed, color: "text-green-500" },
                   { label: "Menu Items", value: stats.totalMenuItems, icon: ShoppingCart, color: "text-orange-500" },
-                  { label: "Meal Plans", value: stats.totalMealPlans, icon: CalendarDays, color: "text-purple-500" },
+                  { label: "Meal Plans", value: stats.totalMealPlans, icon: CalendarDays, color: "text-emerald-500" },
                   { label: "Grocery Lists", value: stats.totalGroceryLists, icon: Package, color: "text-pink-500" },
                   { label: "Blog Posts", value: stats.totalBlogPosts, icon: BookOpen, color: "text-teal-500" },
                 ].map((stat) => (
@@ -1998,8 +1998,8 @@ const navItems = [
                   {/* Nutrition Scanner Setting */}
                   <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
                     <div className="flex items-center gap-4">
-                      <div className="p-3 rounded-lg bg-blue-100 dark:bg-blue-900/30">
-                        <ScanLine className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
+                        <ScanLine className="h-6 w-6 text-green-600 dark:text-green-400" />
                       </div>
                       <div>
                         <h3 className="font-semibold text-foreground">Nutrition Scanner</h3>
@@ -2842,7 +2842,7 @@ function RecipeForm({
                   <p className="text-xs text-muted-foreground">Calories</p>
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-blue-500">{formData.protein_g || 0}g</p>
+                  <p className="text-2xl font-bold text-green-500">{formData.protein_g || 0}g</p>
                   <p className="text-xs text-muted-foreground">Protein</p>
                 </div>
                 <div>
@@ -2929,7 +2929,7 @@ function RecipeForm({
                 {formData.custom_nutrients.map((nutrient: any, idx: number) => (
                   <div key={idx} className="flex items-center justify-between p-3 hover:bg-muted/50">
                     <div className="flex items-center gap-3">
-                      <span className="w-8 h-8 rounded-full bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400 flex items-center justify-center text-xs font-semibold">
+                      <span className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center text-xs font-semibold">
                         {nutrient.name.charAt(0).toUpperCase()}
                       </span>
                       <span className="font-medium text-sm">{nutrient.name}</span>

@@ -232,22 +232,22 @@ export default function DailyDozen() {
         </div>
 
         {/* Supplements Note */}
-        <Card className="mt-8 border-blue-200 bg-blue-50">
+        <Card className="mt-8 border-green-200 bg-green-50">
           <CardHeader>
-            <CardTitle className="text-blue-800">Important Supplements</CardTitle>
+            <CardTitle className="text-green-800">Important Supplements</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
               <div>
-                <h3 className="font-semibold text-blue-800">Required: Vitamin B12</h3>
-                <p className="text-sm text-blue-700">
+                <h3 className="font-semibold text-green-800">Required: Vitamin B12</h3>
+                <p className="text-sm text-green-700">
                   At least 2,000 mcg cyanocobalamin once weekly (or 50 mcg daily). Those over 65 should take 1,000 mcg
                   daily.
                 </p>
               </div>
               <div>
-                <h3 className="font-semibold text-blue-800">Consider: Vitamin D3, Omega-3, Iodine</h3>
-                <p className="text-sm text-blue-700">
+                <h3 className="font-semibold text-green-800">Consider: Vitamin D3, Omega-3, Iodine</h3>
+                <p className="text-sm text-green-700">
                   Consult with a healthcare provider about additional supplements based on your needs.
                 </p>
               </div>

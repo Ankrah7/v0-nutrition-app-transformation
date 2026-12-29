@@ -356,7 +356,7 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
                 <p className="text-sm text-muted-foreground">Total Items</p>
                 <p className="text-2xl font-bold">{stats.totalItems}</p>
               </div>
-              <Package className="h-8 w-8 text-blue-600" />
+              <Package className="h-8 w-8 text-green-600" />
             </div>
           </CardContent>
         </Card>

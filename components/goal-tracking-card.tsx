@@ -255,14 +255,14 @@ export function GoalTrackingCard({ userId, compact = false }: GoalTrackingCardPr
           <div className="space-y-1">
             <div className="flex justify-between text-xs">
               <span className="flex items-center gap-1">
-                <Droplets className="h-3 w-3 text-blue-600" />
+                <Droplets className="h-3 w-3 text-green-600" />
                 Water
               </span>
               <span>
                 {dailyProgress.water} / {goals.water} glasses
               </span>
             </div>
-            <Progress value={waterPercent} className="h-1.5 [&>div]:bg-blue-500" />
+            <Progress value={waterPercent} className="h-1.5 [&>div]:bg-green-500" />
           </div>
 
           {/* Daily Dozen */}
@@ -333,7 +333,7 @@ export function GoalTrackingCard({ userId, compact = false }: GoalTrackingCardPr
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <Label className="flex items-center gap-2">
-                      <Droplets className="h-4 w-4 text-blue-600" />
+                      <Droplets className="h-4 w-4 text-green-600" />
                       Daily Water Goal
                     </Label>
                     <span className="text-sm font-medium">{editGoals.water} glasses</span>
@@ -367,7 +367,7 @@ export function GoalTrackingCard({ userId, compact = false }: GoalTrackingCardPr
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <Label className="flex items-center gap-2">
-                      <Dumbbell className="h-4 w-4 text-purple-600" />
+                      <Dumbbell className="h-4 w-4 text-emerald-600" />
                       Daily Protein Goal
                     </Label>
                     <span className="text-sm font-medium">{editGoals.protein}g</span>
@@ -441,14 +441,14 @@ export function GoalTrackingCard({ userId, compact = false }: GoalTrackingCardPr
           <div className="p-4 rounded-lg border">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-full bg-blue-100 dark:bg-blue-900">
-                  <Droplets className="h-4 w-4 text-blue-600" />
+                <div className="p-1.5 rounded-full bg-green-100 dark:bg-green-900">
+                  <Droplets className="h-4 w-4 text-green-600" />
                 </div>
                 <span className="font-medium">Hydration</span>
               </div>
-              <span className="text-lg font-bold text-blue-600">{Math.round(waterPercent)}%</span>
+              <span className="text-lg font-bold text-green-600">{Math.round(waterPercent)}%</span>
             </div>
-            <Progress value={waterPercent} className="h-2 mb-2 [&>div]:bg-blue-500" />
+            <Progress value={waterPercent} className="h-2 mb-2 [&>div]:bg-green-500" />
             <div className="flex justify-between text-sm text-muted-foreground">
               <span>{dailyProgress.water} glasses</span>
               <span>Goal: {goals.water} glasses</span>

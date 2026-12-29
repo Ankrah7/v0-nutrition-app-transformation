@@ -95,7 +95,7 @@ const config = {
       },
       boxShadow: {
         soft: "0 4px 20px rgba(0, 0, 0, 0.05)",
-        glow: "0 0 15px rgba(60, 156, 214, 0.3)",
+        glow: "0 0 15px rgba(0, 191, 99, 0.3)",
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",

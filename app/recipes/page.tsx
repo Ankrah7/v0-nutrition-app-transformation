@@ -760,7 +760,7 @@ export default function RecipesPage() {
                 )}
                 {selectedRecipe.servings && (
                   <div className="flex items-center gap-2 text-sm">
-                    <Users className="h-4 w-4 text-blue-600" />
+                    <Users className="h-4 w-4 text-green-600" />
                     <span>{selectedRecipe.servings} servings</span>
                   </div>
                 )}
@@ -828,7 +828,7 @@ export default function RecipesPage() {
                       <div className="text-xs text-muted-foreground">Fat</div>
                     </div>
                     <div className="text-center p-3 bg-muted rounded-lg">
-                      <div className="text-2xl font-bold text-purple-600">
+                      <div className="text-2xl font-bold text-emerald-600">
                         {selectedRecipe.fiber_g || 0}g
                       </div>
                       <div className="text-xs text-muted-foreground">Fiber</div>

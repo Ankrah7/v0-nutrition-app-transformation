@@ -308,7 +308,7 @@ export function RecipeSearchFilter({
       {/* Prep Time */}
       <div>
         <h4 className="font-medium mb-3 text-sm flex items-center gap-2">
-          <Clock className="h-4 w-4 text-blue-500" />
+          <Clock className="h-4 w-4 text-green-500" />
           Max Prep Time
         </h4>
         <div className="flex flex-wrap gap-2">
@@ -318,7 +318,7 @@ export function RecipeSearchFilter({
               variant={maxPrepTime === time ? "default" : "outline"}
               size="sm"
               onClick={() => setMaxPrepTime(maxPrepTime === time ? null : time)}
-              className={maxPrepTime === time ? "bg-blue-600" : "bg-transparent"}
+              className={maxPrepTime === time ? "bg-green-600" : "bg-transparent"}
             >
               {time} min
             </Button>

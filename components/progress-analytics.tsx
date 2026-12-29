@@ -281,9 +281,9 @@ export function ProgressAnalytics({ userId }: ProgressAnalyticsProps) {
                 {stats.daysMetFiberGoal}/{stats.totalDays} days on goal
               </p>
             </div>
-            <div className="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/30">
+            <div className="p-3 rounded-lg bg-green-50 dark:bg-green-950/30">
               <div className="flex items-center gap-2 mb-1">
-                <Droplets className="h-4 w-4 text-blue-600" />
+                <Droplets className="h-4 w-4 text-green-600" />
                 <span className="text-xs text-muted-foreground">Avg Water</span>
               </div>
               <div className="flex items-center gap-2">
@@ -405,11 +405,11 @@ export function ProgressAnalytics({ userId }: ProgressAnalyticsProps) {
                   />
                   <ReferenceLine
                     y={goals.water}
-                    stroke="#3b82f6"
+                    stroke="#22c55e"
                     strokeDasharray="5 5"
                     label={{ value: "Goal", position: "right", fontSize: 12 }}
                   />
-                  <Bar dataKey="water" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="water" fill="#22c55e" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
