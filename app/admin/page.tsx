@@ -74,6 +74,7 @@ import {
 } from "lucide-react"
 import { BooksAdmin, FactsheetsAdmin } from "@/components/admin/books-factsheets-admin"
 import { OrderingMethodsAdmin } from "@/components/admin/ordering-methods-admin"
+import InventoryManagement from "@/components/ecommerce/inventory-management"
 
 interface AppSettings {
   id?: number
@@ -1775,6 +1776,21 @@ const navItems = [
                   )}
                 </DialogContent>
               </Dialog>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <ShoppingBag className="h-5 w-5" />
+                    Grocery Store Catalog
+                  </CardTitle>
+                  <CardDescription>
+                    Add and maintain products shown in the customer grocery store. Stock and availability updates apply immediately.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <InventoryManagement storeType="grocery" />
+                </CardContent>
+              </Card>
             </div>
           )}
 

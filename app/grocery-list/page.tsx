@@ -1095,6 +1095,13 @@ export default function GroceryListPage() {
               </p>
             </div>
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild size="sm" className="bg-green-600 text-white hover:bg-green-700">
+              <Link href="/shop">
+                <ShoppingCart className="h-4 w-4 mr-1" />
+                Shop Groceries
+              </Link>
+            </Button>
           {groceryList.length > 0 && (
             <div className="flex flex-wrap gap-2">
               <Button
@@ -1131,6 +1138,7 @@ export default function GroceryListPage() {
               </Button>
             </div>
           )}
+          </div>
         </div>
 
         {showUrlSettings && (

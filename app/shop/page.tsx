@@ -81,16 +81,20 @@ function ShopContent() {
   }, [store, selectedCategory, sortBy])
 
   const fetchStores = async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("stores")
       .select("*")
       .eq("is_active", true)
+      .in("type", ["grocery", "hybrid"])
       .order("name")
+
+    if (error) {
+      toast({ title: "Unable to load grocery stores", description: "Please try again in a moment.", variant: "destructive" })
+    }
 
     if (data && data.length > 0) {
       setStores(data)
-      // Auto-select first store if none selected
-      if (!store) {
+      if (!store || !data.some((availableStore) => availableStore.id === store.id)) {
         setStore(data[0])
       }
     }
@@ -104,7 +108,7 @@ function ShopContent() {
       .from("inventory_items")
       .select("*")
       .eq("store_id", store.id)
-      .eq("is_active", true)
+      .eq("is_available", true)
       .gt("quantity_in_stock", 0)
 
     if (selectedCategory !== "All") {
@@ -114,15 +118,20 @@ function ShopContent() {
     if (sortBy === "name") {
       query = query.order("name")
     } else if (sortBy === "price_low") {
-      query = query.order("unit_price", { ascending: true })
+      query = query.order("selling_price", { ascending: true })
     } else if (sortBy === "price_high") {
-      query = query.order("unit_price", { ascending: false })
+      query = query.order("selling_price", { ascending: false })
     } else if (sortBy === "popular") {
       query = query.order("is_featured", { ascending: false }).order("name")
     }
 
-    const { data } = await query
-    setProducts(data || [])
+    const { data, error } = await query
+    if (error) {
+      toast({ title: "Unable to load grocery products", description: "Please try again in a moment.", variant: "destructive" })
+      setProducts([])
+      return
+    }
+    setProducts((data || []).map((item) => ({ ...item, unit_price: item.selling_price })))
   }
 
   const applyPromoCode = async () => {
@@ -144,13 +153,13 @@ function ShopContent() {
         return
       }
 
-      if (promo.usage_limit && promo.used_count >= promo.usage_limit) {
+      if (promo.usage_limit && promo.usage_count >= promo.usage_limit) {
         toast({ title: "Code Expired", description: "This promo code has reached its usage limit", variant: "destructive" })
         return
       }
 
-      if (promo.minimum_order && subtotal < promo.minimum_order) {
-        toast({ title: "Minimum Not Met", description: `Minimum order of GHS ${promo.minimum_order} required`, variant: "destructive" })
+      if (promo.min_order_amount && subtotal < promo.min_order_amount) {
+        toast({ title: "Minimum Not Met", description: `Minimum order of GHS ${promo.min_order_amount} required`, variant: "destructive" })
         return
       }
 
@@ -226,7 +235,7 @@ function ShopContent() {
                       <SelectItem key={s.id} value={s.id}>
                         <div className="flex items-center gap-2">
                           <span>{s.name}</span>
-                          <Badge variant="outline" className="text-xs capitalize">{s.store_type}</Badge>
+                          <Badge variant="outline" className="text-xs capitalize">{s.type}</Badge>
                         </div>
                       </SelectItem>
                     ))}
@@ -264,7 +273,7 @@ function ShopContent() {
                       <div className="py-4">
                         <Label className="text-sm font-medium">Order Type</Label>
                         <RadioGroup
-                          value={cart.orderType}
+                          value={cart?.orderType ?? "pickup"}
                           onValueChange={(v) => setOrderType(v as any)}
                           className="flex gap-4 mt-2"
                         >
@@ -298,14 +307,14 @@ function ShopContent() {
                             <div className="flex-1">
                               <h4 className="font-medium">{cartItem.item.name}</h4>
                               <p className="text-sm text-muted-foreground">
-                                GHS {cartItem.item.unit_price.toFixed(2)} / {cartItem.item.unit}
+                                GHS {(cartItem.item.unit_price ?? cartItem.item.selling_price).toFixed(2)} / {cartItem.item.unit}
                               </p>
                               {cartItem.specialInstructions && (
                                 <p className="text-xs text-amber-600 mt-1">{cartItem.specialInstructions}</p>
                               )}
                             </div>
                             <div className="flex flex-col items-end gap-2">
-                              <p className="font-bold">GHS {(cartItem.item.unit_price * cartItem.quantity).toFixed(2)}</p>
+                              <p className="font-bold">GHS {((cartItem.item.unit_price ?? cartItem.item.selling_price) * cartItem.quantity).toFixed(2)}</p>
                               <div className="flex items-center gap-1">
                                 <Button
                                   variant="outline"
@@ -351,9 +360,9 @@ function ShopContent() {
                             {isApplyingPromo ? <Loader2 className="h-4 w-4 animate-spin" /> : "Apply"}
                           </Button>
                         </div>
-                        {cart.promoCode && (
+                        {cart?.promoCode && (
                           <div className="mt-2 p-2 bg-green-50 rounded-lg flex items-center justify-between">
-                            <span className="text-sm text-green-700">{cart.promoCode.code} applied</span>
+                            <span className="text-sm text-green-700">{cart?.promoCode?.code} applied</span>
                             <Button variant="ghost" size="sm" onClick={() => setPromoCode(undefined)} className="text-red-500 h-auto py-1">
                               Remove
                             </Button>
@@ -369,7 +378,7 @@ function ShopContent() {
                           <span>Subtotal</span>
                           <span>GHS {subtotal.toFixed(2)}</span>
                         </div>
-                        {cart.orderType === "delivery" && (
+                        {cart?.orderType === "delivery" && (
                           <div className="flex justify-between text-sm">
                             <span>Delivery Fee</span>
                             <span>{deliveryFee === 0 ? <span className="text-green-600">Free</span> : `GHS ${deliveryFee.toFixed(2)}`}</span>
@@ -386,10 +395,10 @@ function ShopContent() {
                           <span>Total</span>
                           <span>GHS {total.toFixed(2)}</span>
                         </div>
-                        {store?.minimum_order && subtotal < store.minimum_order && (
+                        {store?.min_order_amount && subtotal < store.min_order_amount && (
                           <div className="flex items-center gap-2 text-amber-600 text-sm">
                             <AlertCircle className="h-4 w-4" />
-                            Minimum order: GHS {store.minimum_order}
+                            Minimum order: GHS {store.min_order_amount}
                           </div>
                         )}
                       </div>
@@ -399,7 +408,7 @@ function ShopContent() {
                           <Button 
                             className="w-full gap-2 bg-green-600 hover:bg-green-700" 
                             size="lg"
-                            disabled={store?.minimum_order ? subtotal < store.minimum_order : false}
+                            disabled={store?.min_order_amount ? subtotal < store.min_order_amount : false}
                             asChild
                           >
                             <Link href="/checkout">
@@ -464,12 +473,11 @@ function ShopContent() {
                       <span className="flex items-center gap-1">
                         <Truck className="h-4 w-4" />
                         Delivery: GHS {store.delivery_fee}
-                        {store.free_delivery_threshold && ` (Free above GHS ${store.free_delivery_threshold})`}
                       </span>
                     )}
                   </div>
                 </div>
-                <Badge variant="outline" className="capitalize bg-white">{store.store_type}</Badge>
+                <Badge variant="outline" className="capitalize bg-white">{store.type}</Badge>
               </div>
             </CardContent>
           </Card>
@@ -510,8 +518,10 @@ function ShopContent() {
         {filteredProducts.length === 0 ? (
           <div className="text-center py-16">
             <Package className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-medium text-lg">No products found</h3>
-            <p className="text-muted-foreground">Try adjusting your search or filters</p>
+            <h3 className="font-medium text-lg">{store ? "No products found" : "No grocery store is available yet"}</h3>
+            <p className="text-muted-foreground">
+              {store ? "Try adjusting your search or filters" : "Please check back soon for fresh grocery products."}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -544,7 +554,7 @@ function ShopContent() {
                     <h3 className="font-medium line-clamp-2 min-h-[2.5rem]">{product.name}</h3>
                     <div className="flex items-center justify-between mt-2">
                       <div>
-                        <p className="font-bold text-green-700">GHS {product.unit_price.toFixed(2)}</p>
+                        <p className="font-bold text-green-700">GHS {product.selling_price.toFixed(2)}</p>
                         <p className="text-xs text-muted-foreground">per {product.unit}</p>
                       </div>
                       {cartQty > 0 ? (
