@@ -240,11 +240,6 @@ export default function HomePage() {
     setQuery("")
   }
 
-  const openScanner = () => {
-    setScannerProduct(null)
-    setDockPanel("scanner")
-  }
-
   const openProduct = (product: ProductSummary) => {
     setScannerProduct(product)
     setDockPanel("scanner")
@@ -270,7 +265,6 @@ export default function HomePage() {
           onQueryChange={setQuery}
           onSubmitSearch={() => mealsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
           resultCount={resultCount}
-          onOpenScanner={openScanner}
           onOpenChat={() => setDockPanel("chat")}
         />
 

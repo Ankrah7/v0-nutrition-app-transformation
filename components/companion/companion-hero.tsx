@@ -2,7 +2,7 @@
 
 import type { FormEvent } from "react"
 import Link from "next/link"
-import { MessageCircle, Scan, Search, X } from "lucide-react"
+import { MessageCircle, Search, ShoppingBag, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import type { DailyTargets } from "@/components/companion/types"
 
@@ -14,7 +14,6 @@ interface CompanionHeroProps {
   onQueryChange: (value: string) => void
   onSubmitSearch: () => void
   resultCount: number | null
-  onOpenScanner: () => void
   onOpenChat: () => void
 }
 
@@ -26,7 +25,6 @@ export function CompanionHero({
   onQueryChange,
   onSubmitSearch,
   resultCount,
-  onOpenScanner,
   onOpenChat,
 }: CompanionHeroProps) {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -110,9 +108,11 @@ export function CompanionHero({
       <div className="mt-4 flex flex-wrap gap-2">
         {isSignedIn ? (
           <>
-            <Button variant="outline" onClick={onOpenScanner} className="rounded-full bg-background">
-              <Scan className="h-4 w-4" aria-hidden="true" />
-              Scan a label
+            <Button asChild variant="outline" className="rounded-full bg-background">
+              <Link href="/vitavege-kitchen">
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                Order food
+              </Link>
             </Button>
             <Button variant="outline" onClick={onOpenChat} className="rounded-full bg-background">
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
@@ -124,9 +124,11 @@ export function CompanionHero({
             <Button asChild className="rounded-full">
               <Link href="/auth/signup">Create your free account</Link>
             </Button>
-            <Button variant="outline" onClick={onOpenScanner} className="rounded-full bg-background">
-              <Scan className="h-4 w-4" aria-hidden="true" />
-              Scan a label
+            <Button asChild variant="outline" className="rounded-full bg-background">
+              <Link href="/vitavege-kitchen">
+                <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                Order food
+              </Link>
             </Button>
           </>
         )}
