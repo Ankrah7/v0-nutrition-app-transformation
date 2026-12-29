@@ -565,7 +565,6 @@ export default function HomePage() {
         panel={dockPanel}
         onPanelChange={setDockPanel}
         products={products}
-        scannerEnabled={appSettings.nutrition_scanner_enabled}
         selectedProduct={scannerProduct}
         isSignedIn={Boolean(user)}
       />

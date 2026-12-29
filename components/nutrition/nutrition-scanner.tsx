@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, ExternalLink, Scan, Search } from "lucide-react"
+import { ArrowLeft, ArrowRight, ExternalLink, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { MacroPill } from "@/components/companion/macro-pill"
@@ -13,7 +13,6 @@ import { PRODUCT_SELECT, formatMacro, type ProductSummary } from "@/components/c
 interface NutritionScannerProps {
   products: ProductSummary[]
   initialProduct?: ProductSummary | null
-  enabled: boolean
   isSignedIn: boolean
 }
 
@@ -36,7 +35,7 @@ function percentOfDaily(value: number | null, reference: number) {
   return Math.round((value / reference) * 100)
 }
 
-export function NutritionScanner({ products, initialProduct = null, enabled, isSignedIn }: NutritionScannerProps) {
+export function NutritionScanner({ products, initialProduct = null, isSignedIn }: NutritionScannerProps) {
   const supabase = useMemo(() => createClient(), [])
   const [stage, setStage] = useState(initialProduct ? 1 : 0)
   const [selected, setSelected] = useState<ProductSummary | null>(initialProduct)
@@ -80,13 +79,6 @@ export function NutritionScanner({ products, initialProduct = null, enabled, isS
     }
   }
 
-  const cameraNotice = !enabled ? (
-    <p className="flex items-start gap-2 rounded-2xl bg-secondary px-3 py-2 text-xs leading-relaxed text-secondary-foreground">
-      <Scan className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-      Camera label scanning isn&apos;t switched on yet — product lookup works now.
-    </p>
-  ) : null
-
   if (stage === 1 && selected) {
     const rows = [
       { label: "Fiber", value: selected.fiber_g, unit: "g", reference: DAILY_REFERENCE.fiber, bar: "bg-highlight" },
@@ -118,7 +110,6 @@ export function NutritionScanner({ products, initialProduct = null, enabled, isS
     return (
       <div className="space-y-4">
         <StepIndicator steps={STEPS} current={1} label="Scan progress" />
-        {cameraNotice}
 
         <Button variant="ghost" size="sm" onClick={resetScan} className="-ml-2 rounded-full">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -223,7 +214,6 @@ export function NutritionScanner({ products, initialProduct = null, enabled, isS
   return (
     <div className="space-y-4">
       <StepIndicator steps={STEPS} current={0} label="Scan progress" />
-      {cameraNotice}
 
       <form onSubmit={handleSearch} role="search" className="space-y-2">
         <label htmlFor="scanner-product-search" className="text-sm font-medium text-foreground">
