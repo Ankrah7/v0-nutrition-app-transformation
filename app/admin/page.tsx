@@ -75,12 +75,20 @@ import {
 import { BooksAdmin, FactsheetsAdmin } from "@/components/admin/books-factsheets-admin"
 import { OrderingMethodsAdmin } from "@/components/admin/ordering-methods-admin"
 import InventoryManagement from "@/components/ecommerce/inventory-management"
+import { APP_FEATURES, DEFAULT_APP_FEATURE_SETTINGS, type AppFeatureSettings } from "@/lib/app-features"
 
-interface AppSettings {
-  id?: number
-  grocery_store_enabled: boolean
-  nutrition_scanner_enabled: boolean
-  updated_at?: string
+type AppSettings = AppFeatureSettings
+
+const featureIconMap = {
+  calendar: CalendarDays,
+  checklist: Check,
+  activity: Scale,
+  list: Layers,
+  store: ShoppingBag,
+  scan: ScanLine,
+  swap: RefreshCw,
+  book: BookOpen,
+  kitchen: UtensilsCrossed,
 }
 
 interface GroceryItem {
@@ -424,8 +432,7 @@ function AdminPanelContent() {
   const [factsheets, setFactsheets] = useState<FactsheetRecommendation[]>([])
   const [orderingMethods, setOrderingMethods] = useState<OrderingMethod[]>([])
   const [appSettings, setAppSettings] = useState<AppSettings>({
-    grocery_store_enabled: false,
-    nutrition_scanner_enabled: false,
+    ...DEFAULT_APP_FEATURE_SETTINGS,
   })
   const [savingSettings, setSavingSettings] = useState(false)
 
@@ -496,6 +503,7 @@ function AdminPanelContent() {
       if (res.ok) {
         const data = await res.json()
         setAppSettings(data)
+        router.refresh()
         toast({
           title: "Settings Saved",
           description: "App settings have been updated successfully.",
@@ -2022,86 +2030,57 @@ const navItems = [
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Settings className="h-5 w-5" />
-                    Feature Settings
+                    Companion Feature Settings
                   </CardTitle>
                   <CardDescription>
-                    Enable or disable app features. Disabled features will show a "Coming Soon" message to users.
+                    Control which companion tools are available. Disabled features show a Coming Soon screen to users.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                  {/* Grocery Store Setting */}
-                  <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
-                        <ShoppingBag className="h-6 w-6 text-green-600 dark:text-green-400" />
+                <CardContent className="space-y-3">
+                  {APP_FEATURES.map((feature) => {
+                    const FeatureIcon = featureIconMap[feature.icon]
+                    const enabled = appSettings[feature.key]
+                    return (
+                      <div key={feature.key} className="flex flex-col gap-4 rounded-xl border border-border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+                            <FeatureIcon className="size-5" aria-hidden="true" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-foreground">{feature.label}</h3>
+                            <p className="text-sm leading-relaxed text-muted-foreground">{feature.description}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-4 sm:justify-end">
+                          <Badge variant={enabled ? "default" : "secondary"}>
+                            {enabled ? "Enabled" : "Coming Soon"}
+                          </Badge>
+                          <Switch
+                            checked={enabled}
+                            onCheckedChange={(checked) => {
+                              const newSettings = { ...appSettings, [feature.key]: checked }
+                              setAppSettings(newSettings)
+                              void saveAppSettings(newSettings)
+                            }}
+                            disabled={savingSettings}
+                            aria-label={`${enabled ? "Disable" : "Enable"} ${feature.label}`}
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-semibold text-foreground">Grocery Store</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Allow users to access the grocery store feature
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant={appSettings.grocery_store_enabled ? "default" : "secondary"}>
-                        {appSettings.grocery_store_enabled ? "Active" : "Coming Soon"}
-                      </Badge>
-                      <Switch
-                        checked={appSettings.grocery_store_enabled}
-                        onCheckedChange={(checked) => {
-                          const newSettings = { ...appSettings, grocery_store_enabled: checked }
-                          setAppSettings(newSettings)
-                          saveAppSettings(newSettings)
-                        }}
-                        disabled={savingSettings}
-                      />
-                    </div>
-                  </div>
-
-                  {/* Nutrition Scanner Setting */}
-                  <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 rounded-lg bg-green-100 dark:bg-green-900/30">
-                        <ScanLine className="h-6 w-6 text-green-600 dark:text-green-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-semibold text-foreground">Nutrition Scanner</h3>
-                        <p className="text-sm text-muted-foreground">
-                          Allow users to scan and analyze nutrition labels
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge variant={appSettings.nutrition_scanner_enabled ? "default" : "secondary"}>
-                        {appSettings.nutrition_scanner_enabled ? "Active" : "Coming Soon"}
-                      </Badge>
-                      <Switch
-                        checked={appSettings.nutrition_scanner_enabled}
-                        onCheckedChange={(checked) => {
-                          const newSettings = { ...appSettings, nutrition_scanner_enabled: checked }
-                          setAppSettings(newSettings)
-                          saveAppSettings(newSettings)
-                        }}
-                        disabled={savingSettings}
-                      />
-                    </div>
-                  </div>
-
+                    )
+                  })}
                   {savingSettings && (
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                    <div role="status" className="flex items-center gap-2 pt-2 text-sm text-muted-foreground">
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
                       Saving settings...
                     </div>
                   )}
                 </CardContent>
               </Card>
-
               <Card>
                 <CardHeader>
                   <CardTitle>Feature Status Summary</CardTitle>
-                  <CardDescription>
-                    Overview of all feature flags and their current status
-                  </CardDescription>
+                  <CardDescription>Current availability across all companion features</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Table>
@@ -2113,32 +2092,19 @@ const navItems = [
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      <TableRow>
-                        <TableCell className="font-medium">Grocery Store</TableCell>
-                        <TableCell>
-                          <Badge variant={appSettings.grocery_store_enabled ? "default" : "secondary"}>
-                            {appSettings.grocery_store_enabled ? "Enabled" : "Disabled"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {appSettings.updated_at
-                            ? new Date(appSettings.updated_at).toLocaleDateString()
-                            : "Never"}
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell className="font-medium">Nutrition Scanner</TableCell>
-                        <TableCell>
-                          <Badge variant={appSettings.nutrition_scanner_enabled ? "default" : "secondary"}>
-                            {appSettings.nutrition_scanner_enabled ? "Enabled" : "Disabled"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {appSettings.updated_at
-                            ? new Date(appSettings.updated_at).toLocaleDateString()
-                            : "Never"}
-                        </TableCell>
-                      </TableRow>
+                      {APP_FEATURES.map((feature) => (
+                        <TableRow key={feature.key}>
+                          <TableCell className="font-medium">{feature.label}</TableCell>
+                          <TableCell>
+                            <Badge variant={appSettings[feature.key] ? "default" : "secondary"}>
+                              {appSettings[feature.key] ? "Enabled" : "Coming Soon"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {appSettings.updated_at ? new Date(appSettings.updated_at).toLocaleDateString() : "Never"}
+                          </TableCell>
+                        </TableRow>
+                      ))}
                     </TableBody>
                   </Table>
                 </CardContent>
