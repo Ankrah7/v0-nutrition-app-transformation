@@ -511,10 +511,11 @@ function AdminPanelContent() {
       } else {
         throw new Error("Failed to save settings")
       }
-    } catch (error) {
+    } catch {
+      setAppSettings(appSettings)
       toast({
         title: "Error",
-        description: "Failed to save app settings.",
+        description: "Failed to save app settings. The previous setting has been restored.",
         variant: "destructive",
       })
     } finally {

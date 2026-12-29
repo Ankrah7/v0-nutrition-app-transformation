@@ -77,35 +77,20 @@ export async function PUT(request: Request) {
     updated_at: new Date().toISOString(),
   }))
 
-  const settingsTable = (supabase as any).from("app_settings")
-  const { data: existingRows, error: readError } = await settingsTable.select("key").in(
-    "key",
-    rows.map((row) => row.key),
-  )
+  const { data: savedRows, error: saveError } = await (supabase as any)
+    .from("app_settings")
+    .upsert(rows, { onConflict: "key" })
+    .select("key")
 
-  if (readError) {
-    console.error("Error reading app feature settings:", readError)
+  if (saveError) {
+    console.error("Error saving app feature settings:", saveError)
     return NextResponse.json({ error: "Failed to update app settings" }, { status: 500 })
   }
 
-  const existingKeys = new Set((existingRows ?? []).map((row: { key: string }) => row.key))
-  const updates = rows.filter((row) => existingKeys.has(row.key))
-  const inserts = rows.filter((row) => !existingKeys.has(row.key))
-
-  for (const row of updates) {
-    const { error } = await settingsTable.update(row).eq("key", row.key)
-    if (error) {
-      console.error("Error updating app feature setting:", error)
-      return NextResponse.json({ error: "Failed to update app settings" }, { status: 500 })
-    }
-  }
-
-  if (inserts.length > 0) {
-    const { error } = await settingsTable.insert(inserts)
-    if (error) {
-      console.error("Error inserting app feature settings:", error)
-      return NextResponse.json({ error: "Failed to update app settings" }, { status: 500 })
-    }
+  const savedKeys = new Set((savedRows ?? []).map((row: { key: string }) => row.key))
+  if (rows.some((row) => !savedKeys.has(row.key))) {
+    console.error("App feature settings save did not persist every feature key")
+    return NextResponse.json({ error: "Failed to update app settings" }, { status: 500 })
   }
 
   return NextResponse.json({ ...settings, updated_at: new Date().toISOString() })
