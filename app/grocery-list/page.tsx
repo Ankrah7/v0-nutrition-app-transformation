@@ -26,8 +26,6 @@ import {
   ArrowLeft,
   Settings,
   LinkIcon,
-  Clock,
-  Home,
 } from "lucide-react"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/client"
@@ -35,11 +33,6 @@ import { useToast } from "@/hooks/use-toast"
 import type { User } from "@supabase/supabase-js"
 import type { Ingredient } from "@/types/supabase"
 import { useRouter } from "next/navigation" // Import useRouter
-
-interface AppSettings {
-  grocery_store_enabled: boolean
-  nutrition_scanner_enabled: boolean
-}
 
 interface GroceryItem {
   id: string
@@ -444,30 +437,6 @@ export default function GroceryListPage() {
   const [bulkOrderUrl, setBulkOrderUrl] = useState(DEFAULT_BULK_ORDER_URL)
   const [showUrlSettings, setShowUrlSettings] = useState(false)
   const [listName, setListName] = useState("My Grocery List")
-  const [appSettings, setAppSettings] = useState<AppSettings>({
-    grocery_store_enabled: true, // Default to true until we fetch
-    nutrition_scanner_enabled: false,
-  })
-  const [checkingSettings, setCheckingSettings] = useState(true)
-
-  useEffect(() => {
-    // Check if feature is enabled
-    async function checkSettings() {
-      try {
-        const res = await fetch("/api/app-settings")
-        if (res.ok) {
-          const data = await res.json()
-          setAppSettings(data)
-        }
-      } catch (error) {
-        console.error("Error fetching app settings:", error)
-      } finally {
-        setCheckingSettings(false)
-      }
-    }
-    checkSettings()
-  }, [])
-
   useEffect(() => {
     async function loadData() {
       const {
@@ -993,7 +962,7 @@ export default function GroceryListPage() {
     {} as Record<string, GroceryItem[]>,
   )
 
-  if (loading || checkingSettings) {
+  if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 dark:from-background dark:via-background dark:to-background pb-24">
         <div className="container-responsive py-6 sm:py-8">
@@ -1003,73 +972,6 @@ export default function GroceryListPage() {
               <Skeleton className="h-96 rounded-2xl" />
             </div>
             <Skeleton className="h-64 rounded-2xl" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // Show Coming Soon page if feature is disabled
-  if (!appSettings.grocery_store_enabled) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-green-50 via-emerald-50 to-teal-50 dark:from-background dark:via-background dark:to-background pb-24">
-        <div className="container-responsive py-6 sm:py-8">
-          <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-            <div className="relative mb-8">
-              <div className="absolute inset-0 bg-gradient-to-r from-orange-400 to-amber-400 rounded-full blur-2xl opacity-30 animate-pulse"></div>
-              <div className="relative p-8 bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900/30 dark:to-amber-900/30 rounded-full">
-                <ShoppingCart className="h-16 w-16 text-orange-600 dark:text-orange-400" />
-              </div>
-            </div>
-            
-            <Badge className="mb-4 px-4 py-2 text-sm bg-gradient-to-r from-orange-500 to-amber-500 text-white border-0">
-              <Clock className="h-4 w-4 mr-2" />
-              Coming Soon
-            </Badge>
-            
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
-              Grocery List Feature
-            </h1>
-            
-            <p className="text-lg text-muted-foreground max-w-md mb-8">
-              We're working hard to bring you an amazing grocery list experience. 
-              Stay tuned for updates!
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/">
-                <Button className="btn-primary">
-                  <Home className="h-4 w-4 mr-2" />
-                  Back to Home
-                </Button>
-              </Link>
-              <Link href="/meal-planner">
-                <Button variant="outline" className="bg-transparent">
-                  <Leaf className="h-4 w-4 mr-2" />
-                  Try Meal Planner
-                </Button>
-              </Link>
-            </div>
-            
-            <Card className="mt-12 max-w-lg border-orange-200 dark:border-orange-800 bg-orange-50/50 dark:bg-orange-950/20">
-              <CardContent className="pt-6">
-                <h3 className="font-semibold text-foreground mb-2">What to expect:</h3>
-                <ul className="text-sm text-muted-foreground space-y-2 text-left">
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                    Create and manage grocery lists from your meal plans
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                    Organize items by category for easier shopping
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
-                    Order ingredients directly from partner stores
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>
