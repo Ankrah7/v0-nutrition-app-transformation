@@ -9,7 +9,7 @@ const navItems = [
   { href: "/", icon: Home, label: "Home" },
   { href: "/vitavege-kitchen", icon: UtensilsCrossed, label: "Kitchen" },
   { href: "/meal-planner", icon: CalendarDays, label: "Planner" },
-  { href: "/ai-chat", icon: MessageCircle, label: "Assistant" },
+  { href: "/ai-chat", icon: MessageCircle, label: "Chat" },
   { href: "/account", icon: User, label: "Account" },
 ]
 

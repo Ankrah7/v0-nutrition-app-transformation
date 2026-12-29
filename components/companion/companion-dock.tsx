@@ -4,10 +4,10 @@ import { MessageCircle, Scan, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { NutritionChat } from "@/components/nutrition/nutrition-chat"
+import { NutritionChat } from "@/components/nutrition-chat"
 import { NutritionScanner } from "@/components/nutrition/nutrition-scanner"
 import { cn } from "@/lib/utils"
-import type { DayMetrics, ProductSummary } from "@/components/companion/types"
+import type { ProductSummary } from "@/components/companion/types"
 
 export type DockPanel = "chat" | "scanner"
 
@@ -18,9 +18,6 @@ interface CompanionDockProps {
   scannerEnabled: boolean
   selectedProduct: ProductSummary | null
   isSignedIn: boolean
-  displayName: string | null
-  metrics: DayMetrics
-  onLogWater: () => void
 }
 
 export function CompanionDock({
@@ -30,9 +27,6 @@ export function CompanionDock({
   scannerEnabled,
   selectedProduct,
   isSignedIn,
-  displayName,
-  metrics,
-  onLogWater,
 }: CompanionDockProps) {
   const isOpen = panel !== null
 
@@ -63,7 +57,7 @@ export function CompanionDock({
         aria-label="Nutrition companion tools"
         className="fixed bottom-20 right-4 z-40 flex items-center gap-1 rounded-full border border-border bg-background/95 p-1 shadow-lg backdrop-blur md:bottom-6 md:right-6"
       >
-        {dockButton("chat", "Assistant", MessageCircle)}
+        {dockButton("chat", "Chat", MessageCircle)}
         {dockButton("scanner", "Scanner", Scan)}
       </div>
 
@@ -76,12 +70,12 @@ export function CompanionDock({
         <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
           <SheetHeader className="space-y-1 border-b border-border px-5 py-4 pr-12 text-left">
             <SheetTitle className="text-base">
-              {panel === "scanner" ? "Nutrition scanner" : "Nutrition assistant"}
+              {panel === "scanner" ? "Nutrition scanner" : "Nutrition chatbot"}
             </SheetTitle>
             <SheetDescription className="text-sm">
               {panel === "scanner"
                 ? "Look up a packaged food and check it against your daily reference values."
-                : "Quick next steps based on today's fiber, water and Daily Dozen."}
+                : "Ask about meals, macros, swaps and food labels — general guidance, not medical advice."}
             </SheetDescription>
           </SheetHeader>
 
@@ -93,7 +87,7 @@ export function CompanionDock({
             <div className="px-5 pt-4">
               <TabsList className="grid w-full grid-cols-2 rounded-full p-1">
                 <TabsTrigger value="chat" className="rounded-full">
-                  Assistant
+                  Chat
                 </TabsTrigger>
                 <TabsTrigger value="scanner" className="rounded-full">
                   Scanner
@@ -101,12 +95,10 @@ export function CompanionDock({
               </TabsList>
             </div>
 
-            <TabsContent value="chat" className="mt-0 min-h-0 flex-1 overflow-y-auto px-5 py-4">
+            <TabsContent value="chat" className="mt-0 flex min-h-0 flex-1 flex-col px-5 py-4">
               <NutritionChat
-                isSignedIn={isSignedIn}
-                displayName={displayName}
-                metrics={metrics}
-                onLogWater={onLogWater}
+                showHeader={false}
+                className="min-h-0 flex-1 rounded-none border-0 shadow-none"
               />
             </TabsContent>
 

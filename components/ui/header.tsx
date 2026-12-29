@@ -145,7 +145,7 @@ export function Header() {
 
             <Link
               href="/ai-chat"
-              aria-label="Open AI chat assistant"
+              aria-label="Open nutrition chatbot"
               className="rounded-lg p-2 text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
             >
               <MessageCircle className="h-5 w-5" />
