@@ -8,6 +8,7 @@ export function ChatbotAvatar() {
   const pathname = usePathname()
 
   if (
+    pathname === "/" ||
     pathname?.startsWith("/auth") ||
     pathname?.startsWith("/onboarding") ||
     pathname?.startsWith("/ai-chat")
