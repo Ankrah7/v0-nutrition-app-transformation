@@ -33,10 +33,11 @@ import {
   Archive,
   Star
 } from "lucide-react"
-import type { InventoryItem, Store, InventoryTransaction } from "@/types/ecommerce"
+import type { InventoryItem, Store, InventoryTransaction, StoreType } from "@/types/ecommerce"
 
 interface InventoryManagementProps {
   storeId?: string
+  storeType?: StoreType
 }
 
 const CATEGORIES = [
@@ -57,7 +58,7 @@ const CATEGORIES = [
 
 const UNITS = ["kg", "g", "L", "ml", "piece", "pack", "bunch", "dozen", "serving", "portion"]
 
-export default function InventoryManagement({ storeId }: InventoryManagementProps) {
+export default function InventoryManagement({ storeId, storeType }: InventoryManagementProps) {
   const supabase = createClient()
   const [items, setItems] = useState<InventoryItem[]>([])
   const [stores, setStores] = useState<Store[]>([])
@@ -102,11 +103,25 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
   }, [selectedStore, categoryFilter, stockFilter])
 
   const fetchStores = async () => {
-    const { data } = await supabase.from("stores").select("*").eq("is_active", true)
-    if (data) setStores(data)
+    let query = supabase.from("stores").select("*").eq("is_active", true)
+    if (storeType) query = query.in("type", storeType === "grocery" ? ["grocery", "hybrid"] : [storeType])
+    if (storeId) query = query.eq("id", storeId)
+    const { data } = await query.order("name")
+    if (data) {
+      setStores(data)
+      if (data.length > 0 && (selectedStore === "all" || !data.some((store) => store.id === selectedStore))) {
+        setSelectedStore(data[0].id)
+      }
+    }
   }
 
   const fetchItems = async () => {
+    if (storeType && selectedStore === "all") {
+      setItems([])
+      setIsLoading(false)
+      return
+    }
+
     setIsLoading(true)
     try {
       let query = supabase.from("inventory_items").select("*")
@@ -119,9 +134,7 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
         query = query.eq("category", categoryFilter)
       }
       
-      if (stockFilter === "low") {
-        query = query.lte("quantity_in_stock", supabase.rpc("get_reorder_level"))
-      } else if (stockFilter === "out") {
+      if (stockFilter === "out") {
         query = query.eq("quantity_in_stock", 0)
       }
       
@@ -129,7 +142,12 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
       
       const { data, error } = await query
       if (error) throw error
-      setItems(data || [])
+      const loadedItems = data || []
+      setItems(
+        stockFilter === "low"
+          ? loadedItems.filter((item) => item.quantity_in_stock > 0 && item.quantity_in_stock <= item.reorder_level)
+          : loadedItems,
+      )
     } catch (error) {
       console.error("Error fetching inventory:", error)
       toast({ title: "Error", description: "Failed to load inventory", variant: "destructive" })
@@ -227,21 +245,21 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
       if (!user) throw new Error("Not authenticated")
 
       // Create transaction record
-      await supabase.from("inventory_transactions").insert({
-        item_id: selectedItem.id,
-        store_id: selectedItem.store_id,
+      const { error: transactionError } = await supabase.from("inventory_transactions").insert({
+        inventory_item_id: selectedItem.id,
         transaction_type: stockAdjustment.type,
         quantity: stockAdjustment.quantity,
         notes: stockAdjustment.notes || null,
         performed_by: user.id
       })
+      if (transactionError) throw transactionError
 
-      // Update stock quantity
       const newQuantity = selectedItem.quantity_in_stock + stockAdjustment.quantity
-      await supabase.from("inventory_items").update({
+      const { error: inventoryError } = await supabase.from("inventory_items").update({
         quantity_in_stock: Math.max(0, newQuantity),
         updated_at: new Date().toISOString()
       }).eq("id", selectedItem.id)
+      if (inventoryError) throw inventoryError
 
       toast({ title: "Success", description: "Stock adjusted successfully" })
       setIsStockDialogOpen(false)
@@ -550,25 +568,14 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="reorder_level">Reorder Level</Label>
-                      <Input
-                        id="reorder_level"
-                        type="number"
-                        value={formData.reorder_level}
-                        onChange={(e) => setFormData({ ...formData, reorder_level: parseInt(e.target.value) || 0 })}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="reorder_quantity">Reorder Quantity</Label>
-                      <Input
-                        id="reorder_quantity"
-                        type="number"
-                        value={formData.reorder_quantity}
-                        onChange={(e) => setFormData({ ...formData, reorder_quantity: parseInt(e.target.value) || 0 })}
-                      />
-                    </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="reorder_level">Reorder Level</Label>
+                    <Input
+                      id="reorder_level"
+                      type="number"
+                      value={formData.reorder_level}
+                      onChange={(e) => setFormData({ ...formData, reorder_level: parseInt(e.target.value) || 0 })}
+                    />
                   </div>
                   <div className="flex items-center gap-6">
                     <div className="flex items-center gap-2">
@@ -587,10 +594,10 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
                     </div>
                     <div className="flex items-center gap-2">
                       <Switch
-                        checked={formData.is_active}
-                        onCheckedChange={(v) => setFormData({ ...formData, is_active: v })}
+                        checked={formData.is_available}
+                        onCheckedChange={(v) => setFormData({ ...formData, is_available: v })}
                       />
-                      <Label>Active</Label>
+                      <Label>Available</Label>
                     </div>
                   </div>
                   {formData.is_perishable && (
@@ -764,10 +771,10 @@ export default function InventoryManagement({ storeId }: InventoryManagementProp
               </div>
               <div className="flex items-center gap-2">
                 <Switch
-                  checked={formData.is_active}
-                  onCheckedChange={(v) => setFormData({ ...formData, is_active: v })}
+                  checked={formData.is_available}
+                  onCheckedChange={(v) => setFormData({ ...formData, is_available: v })}
                 />
-                <Label>Active</Label>
+                <Label>Available</Label>
               </div>
             </div>
           </div>
