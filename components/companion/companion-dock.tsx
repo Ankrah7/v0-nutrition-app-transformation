@@ -15,7 +15,6 @@ interface CompanionDockProps {
   panel: DockPanel | null
   onPanelChange: (panel: DockPanel | null) => void
   products: ProductSummary[]
-  scannerEnabled: boolean
   selectedProduct: ProductSummary | null
   isSignedIn: boolean
 }
@@ -24,7 +23,6 @@ export function CompanionDock({
   panel,
   onPanelChange,
   products,
-  scannerEnabled,
   selectedProduct,
   isSignedIn,
 }: CompanionDockProps) {
@@ -74,7 +72,7 @@ export function CompanionDock({
             </SheetTitle>
             <SheetDescription className="text-sm">
               {panel === "scanner"
-                ? "Look up a packaged food and check it against your daily reference values."
+                ? "Scan a nutrition label, review its nutrients, or search packaged foods."
                 : "Ask about meals, macros, swaps and food labels — general guidance, not medical advice."}
             </SheetDescription>
           </SheetHeader>
@@ -107,7 +105,6 @@ export function CompanionDock({
                 key={selectedProduct?.id ?? "search"}
                 products={products}
                 initialProduct={selectedProduct}
-                enabled={scannerEnabled}
                 isSignedIn={isSignedIn}
               />
             </TabsContent>

@@ -1,23 +1,17 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useMemo, useState, useEffect, type ReactNode } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
-import { Progress } from "@/components/ui/progress"
-import { Camera, Scan, ArrowRight, AlertTriangle, CheckCircle, XCircle, Heart, Shield, Zap, Target, Brain, Bone, Eye, MinusCircle as Muscle, Activity, Droplets, BookOpen, Settings, ExternalLink, Loader2, Search, Edit3, Clock, TrendingUp, Home, Leaf, BarChart3, Sparkles } from "lucide-react"
+import { Camera, ArrowRight, AlertTriangle, CheckCircle, XCircle, Heart, Shield, Zap, Target, Brain, Bone, Eye, MinusCircle as Muscle, Activity, Droplets, BookOpen, Settings, ExternalLink, Loader2, Search, Edit3 } from "lucide-react"
 import Link from "next/link"
-import Image from "next/image"
 import { motion } from "framer-motion"
 import { createClient } from "@/lib/supabase/client"
-
-interface AppSettings {
-  grocery_store_enabled: boolean
-  nutrition_scanner_enabled: boolean
-}
+import { LabelOcrScanner } from "@/components/nutrition/label-ocr-scanner"
 
 interface NutritionData {
   energy: number
@@ -113,8 +107,21 @@ const dailyValues12to18: DailyValues = {
   iodine: 150, // mcg
 }
 
+type NutrientInfo = {
+  name: string
+  icon: ReactNode
+  color: string
+  bgColor: string
+  borderColor: string
+  benefits: string[]
+  deficiencyRisks: string[]
+  excessRisks?: string[]
+  goodSources?: string[]
+  recommendations?: string[]
+}
+
 // Nutrient information database
-const nutrientInfo = {
+const nutrientInfo: Record<string, NutrientInfo> = {
   energy: {
     name: "Energy (Calories)",
     icon: <Activity className="h-5 w-5" />,
@@ -450,48 +457,21 @@ const DEFAULT_USER_TARGETS: UserNutritionTargets = {
 }
 
 export default function NutritionScanner() {
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
   const [nutritionData, setNutritionData] = useState<NutritionData | null>(null)
-  const [isScanning, setIsScanning] = useState(false)
-  
-  const [appSettings, setAppSettings] = useState<AppSettings>({
-    grocery_store_enabled: false,
-    nutrition_scanner_enabled: true, // Default to true until we fetch
-  })
-  const [checkingSettings, setCheckingSettings] = useState(true)
-  
   const [userTargets, setUserTargets] = useState<UserNutritionTargets>(DEFAULT_USER_TARGETS)
   const [targetsLoaded, setTargetsLoaded] = useState(false)
   const [isLoadingTargets, setIsLoadingTargets] = useState(true)
   const [searchQuery, setSearchQuery] = useState("")
   const [searchResults, setSearchResults] = useState<any[]>([])
+  const [searchError, setSearchError] = useState<string | null>(null)
   const [isSearching, setIsSearching] = useState(false)
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
-  const [recentSearches, setRecentSearches] = useState<string[]>([])
   const [popularProducts, setPopularProducts] = useState<any[]>([])
   const [manualEntry, setManualEntry] = useState<Partial<NutritionData>>({})
   const [selectedNutrient, setSelectedNutrient] = useState<string | null>(null)
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [activeTab, setActiveTab] = useState("search")
 
-  // Check if feature is enabled
-  useEffect(() => {
-    const checkSettings = async () => {
-      try {
-        const res = await fetch("/api/app-settings")
-        if (res.ok) {
-          const data = await res.json()
-          setAppSettings(data)
-        }
-      } catch (error) {
-        console.error("Error fetching app settings:", error)
-      } finally {
-        setCheckingSettings(false)
-      }
-    }
-    checkSettings()
-  }, [])
-
-  // Fetch user's nutrition targets and popular products on mount
   useEffect(() => {
     const fetchUserTargets = async () => {
       setIsLoadingTargets(true)
@@ -540,45 +520,36 @@ export default function NutritionScanner() {
       }
     }
 
-    // Load recent searches from localStorage
-    const savedSearches = localStorage.getItem("vitavege_recent_searches")
-    if (savedSearches) {
-      setRecentSearches(JSON.parse(savedSearches))
-    }
-
     fetchUserTargets()
   }, [supabase])
 
-  const searchProducts = async (query: string) => {
-    if (!query.trim()) {
+  const searchProducts = async (query: string, category = selectedCategory) => {
+    const term = query.trim().replace(/[,%()]/g, " ").replace(/\s+/g, " ")
+    if (!term) {
       setSearchResults([])
+      setSearchError(null)
       return
     }
 
     setIsSearching(true)
+    setSearchError(null)
     try {
       let queryBuilder = supabase
         .from("products")
         .select("*")
-        .or(`name.ilike.%${query}%,brand.ilike.%${query}%,description.ilike.%${query}%`)
+        .or(`name.ilike.%${term}%,brand.ilike.%${term}%,category.ilike.%${term}%`)
 
-      if (selectedCategory !== "all") {
-        queryBuilder = queryBuilder.eq("category", selectedCategory)
+      if (category !== "all") {
+        queryBuilder = queryBuilder.eq("category", category)
       }
 
       const { data, error } = await queryBuilder.limit(20)
-
       if (error) throw error
       setSearchResults(data || [])
-
-      // Save to recent searches
-      if (query.trim()) {
-        const updatedSearches = [query, ...recentSearches.filter(s => s !== query)].slice(0, 5)
-        setRecentSearches(updatedSearches)
-        localStorage.setItem("vitavege_recent_searches", JSON.stringify(updatedSearches))
-      }
     } catch (error) {
       console.error("[v0] Product search error:", error)
+      setSearchResults([])
+      setSearchError("Product search is unavailable right now. Please try again.")
     } finally {
       setIsSearching(false)
     }
@@ -588,32 +559,38 @@ export default function NutritionScanner() {
     setNutritionData({
       productName: product.name,
       servingSize: product.serving_size || "100g",
-      energy: product.calories || 0,
-      protein: product.protein || 0,
-      totalFat: product.fat || 0,
-      saturatedFat: product.saturated_fat || 0,
-      addedSugars: product.sugar || 0,
-      sodium: product.sodium || 0,
-      fiber: product.fiber || 0,
-      calcium: product.calcium || 0,
-      iron: product.iron || 0,
-      vitaminC: product.vitamin_c || 0,
-      vitaminA: product.vitamin_a || 0,
-      iodine: product.iodine || 0,
+      energy: product.calories ?? 0,
+      protein: product.protein_g ?? 0,
+      totalFat: product.fat_g ?? 0,
+      saturatedFat: product.saturated_fat_g ?? 0,
+      transFat: product.trans_fat_g ?? 0,
+      addedSugars: product.added_sugar_g ?? product.sugar_g ?? 0,
+      sodium: product.sodium_mg ?? 0,
+      fiber: product.fiber_g ?? 0,
+      calcium: product.calcium_mg ?? 0,
+      iron: product.iron_mg ?? 0,
+      vitaminC: product.vitamin_c_mg ?? 0,
+      vitaminA: product.vitamin_a_mcg ?? 0,
+      iodine: product.iodine_mcg ?? 0,
     })
   }
 
   const PRODUCT_CATEGORIES = [
-    { value: "all", label: "All Products" },
-    { value: "grains", label: "Grains & Cereals" },
-    { value: "legumes", label: "Legumes & Beans" },
-    { value: "vegetables", label: "Vegetables" },
-    { value: "fruits", label: "Fruits" },
-    { value: "nuts", label: "Nuts & Seeds" },
-    { value: "beverages", label: "Beverages" },
-    { value: "snacks", label: "Snacks" },
-    { value: "dairy_alternatives", label: "Dairy Alternatives" },
-    { value: "protein", label: "Protein Foods" },
+    { value: "all", label: "All foods" },
+    { value: "Breakfast Cereals", label: "Breakfast cereals" },
+    { value: "Plant-Based Milk", label: "Plant-based milk" },
+    { value: "Bread & Bakery", label: "Bread & bakery" },
+    { value: "Dairy", label: "Dairy" },
+    { value: "Legumes", label: "Legumes" },
+    { value: "Grains", label: "Grains" },
+    { value: "Spreads", label: "Spreads" },
+    { value: "Fruits", label: "Fruits" },
+    { value: "Vegetables", label: "Vegetables" },
+    { value: "Plant-Based Protein", label: "Plant protein" },
+    { value: "Processed Foods", label: "Processed foods" },
+    { value: "Beverages", label: "Beverages" },
+    { value: "Snacks", label: "Snacks" },
+    { value: "Seeds & Nuts", label: "Seeds & nuts" },
   ]
 
   const getDailyValues = (): DailyValues => {
@@ -682,33 +659,8 @@ export default function NutritionScanner() {
     return "yellow"
   }
 
-  const simulateScanning = () => {
-    setIsScanning(true)
-    setTimeout(() => {
-      // Simulate scanned data for a typical children's cereal with additional nutrients
-      setNutritionData({
-        productName: "Children's Breakfast Cereal",
-        servingSize: "30g with 125ml milk",
-        energy: 180,
-        protein: 6,
-        totalFat: 3,
-        saturatedFat: 1.5,
-        transFat: 0,
-        addedSugars: 8,
-        sodium: 150,
-        fiber: 3,
-        calcium: 120,
-        iron: 4.5,
-        vitaminC: 12,
-        vitaminA: 150,
-        iodine: 22, // Add this line
-      })
-      setIsScanning(false)
-    }, 2000)
-  }
-
   const handleManualSubmit = () => {
-    if (manualEntry.productName && manualEntry.energy) {
+    if (manualEntry.productName?.trim() && manualEntry.energy != null) {
       setNutritionData({
         productName: manualEntry.productName || "Unknown Product",
         servingSize: manualEntry.servingSize || "1 serving",
@@ -881,99 +833,12 @@ export default function NutritionScanner() {
     )
   }
 
-  // Show loading state while checking settings
-  if (checkingSettings) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-50 dark:from-background dark:via-background dark:to-background pb-24">
-        <div className="container-responsive py-6 sm:py-8">
-          <div className="animate-pulse space-y-4">
-            <div className="h-10 w-64 bg-muted rounded" />
-            <div className="h-96 bg-muted rounded-2xl" />
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  // Show Coming Soon page if feature is disabled
-  if (!appSettings.nutrition_scanner_enabled) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-50 dark:from-background dark:via-background dark:to-background pb-24">
-        <div className="container-responsive py-6 sm:py-8">
-          <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-            <div className="relative mb-8">
-              <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 to-emerald-400 rounded-full blur-2xl opacity-30 animate-pulse"></div>
-              <div className="relative p-8 bg-gradient-to-br from-emerald-100 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-900/30 rounded-full">
-                <Scan className="h-16 w-16 text-emerald-600 dark:text-emerald-400" />
-              </div>
-            </div>
-            
-            <Badge className="mb-4 px-4 py-2 text-sm bg-gradient-to-r from-emerald-500 to-emerald-500 text-white border-0">
-              <Clock className="h-4 w-4 mr-2" />
-              Coming Soon
-            </Badge>
-            
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
-              Nutrition Scanner
-            </h1>
-            
-            <p className="text-lg text-muted-foreground max-w-md mb-8">
-              AI-powered nutrition label scanning is coming soon. 
-              Analyze any food product instantly!
-            </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/">
-                <Button className="btn-primary bg-emerald-600 hover:bg-emerald-700">
-                  <Home className="h-4 w-4 mr-2" />
-                  Back to Home
-                </Button>
-              </Link>
-              <Link href="/learn">
-                <Button variant="outline" className="bg-transparent">
-                  <Leaf className="h-4 w-4 mr-2" />
-                  Learn About Nutrition
-                </Button>
-              </Link>
-            </div>
-            
-            <Card className="mt-12 max-w-lg border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20">
-              <CardContent className="pt-6">
-                <h3 className="font-semibold text-foreground mb-2">What to expect:</h3>
-                <ul className="text-sm text-muted-foreground space-y-2 text-left">
-                  <li className="flex items-start gap-2">
-                    <Camera className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                    Scan nutrition labels with your camera
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <BarChart3 className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                    Get detailed nutritional breakdown instantly
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Sparkles className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                    AI-powered health recommendations
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                    Track scanned foods in your daily intake
-                  </li>
-                </ul>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="bg-gradient-to-br from-green-50 via-emerald-50 to-emerald-50 min-h-screen">
       {/* Hero Section */}
       <section className="relative py-12 sm:py-16">
         <div className="container-responsive">
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-12">
-            {/* Content */}
-            <div className="text-center lg:text-left">
+          <div className="mx-auto mb-8 flex max-w-3xl flex-col items-center text-center">
               <Link href="/">
                 <Button variant="outline" className="mb-6 group bg-transparent">
                   <ArrowRight className="mr-2 h-4 w-4 rotate-180 transition-transform group-hover:-translate-x-1" />
@@ -984,47 +849,26 @@ export default function NutritionScanner() {
                 Nutrition <span className="gradient-text">Scanner</span>
               </h1>
               <p className="text-lg sm:text-xl text-green-600 mb-6 leading-relaxed">
-                Scan packaged foods to get instant nutrition ratings and detailed nutrient information for children aged
-                1-18 years in Ghana
+                Scan a packaged food label or search the product library to compare nutrients with your daily targets.
               </p>
-              <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+              <div className="flex flex-wrap justify-center gap-2">
                 <Badge className="bg-green-100 text-green-700 hover:bg-green-200">
-                  <CheckCircle className="h-3 w-3 mr-1" />
+                  <CheckCircle className="mr-1 size-3" />
                   Green: Excellent
                 </Badge>
                 <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-200">
-                  <AlertTriangle className="h-3 w-3 mr-1" />
+                  <AlertTriangle className="mr-1 size-3" />
                   Yellow: Moderate
                 </Badge>
                 <Badge className="bg-red-100 text-red-700 hover:bg-red-200">
-                  <XCircle className="h-3 w-3 mr-1" />
+                  <XCircle className="mr-1 size-3" />
                   Red: Limit
                 </Badge>
               </div>
+              <Button asChild className="mt-6">
+                <Link href="#scanner-tools" onClick={() => setActiveTab("scan")}>Scan a label</Link>
+              </Button>
             </div>
-
-            {/* Hero Image */}
-            <div className="relative animate-scale-in">
-              <div className="absolute inset-0 bg-gradient-to-r from-green-400/20 to-emerald-500/20 rounded-3xl blur-2xl"></div>
-              <div className="relative overflow-hidden rounded-3xl shadow-2xl">
-                <Image
-                  src="/images/supplement-capsule.jpg"
-                  alt="Nutrition scanning technology for healthy food choices"
-                  width={500}
-                  height={400}
-                  className="w-full h-auto object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-green-900/30 to-transparent"></div>
-                <div className="absolute bottom-4 left-4 right-4">
-                  <div className="glass-green p-3 rounded-xl">
-                    <p className="text-white font-semibold text-sm">
-                      📱 Smart nutrition analysis with detailed nutrient insights
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
 
           {/* Your Nutrition Targets */}
           <motion.div
@@ -1133,228 +977,227 @@ export default function NutritionScanner() {
             </Card>
           </motion.div>
 
-          <Tabs defaultValue="search" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-green-50 rounded-xl">
-              <TabsTrigger value="search" className="data-[state=active]:bg-white data-[state=active]:shadow-md rounded-lg py-3 flex flex-col gap-1">
-                <Search className="h-5 w-5" />
-                <span className="text-xs sm:text-sm">Search Products</span>
+          <Tabs id="scanner-tools" value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl p-1">
+              <TabsTrigger value="search" className="flex flex-col gap-1 rounded-lg py-3">
+                <Search className="size-5" aria-hidden="true" />
+                <span className="text-xs sm:text-sm">Search foods</span>
               </TabsTrigger>
-              <TabsTrigger value="scan" className="data-[state=active]:bg-white data-[state=active]:shadow-md rounded-lg py-3 flex flex-col gap-1">
-                <Camera className="h-5 w-5" />
-                <span className="text-xs sm:text-sm">Scan Label</span>
+              <TabsTrigger value="scan" className="flex flex-col gap-1 rounded-lg py-3">
+                <Camera className="size-5" aria-hidden="true" />
+                <span className="text-xs sm:text-sm">Scan label</span>
               </TabsTrigger>
-              <TabsTrigger value="manual" className="data-[state=active]:bg-white data-[state=active]:shadow-md rounded-lg py-3 flex flex-col gap-1">
-                <Edit3 className="h-5 w-5" />
-                <span className="text-xs sm:text-sm">Manual Entry</span>
+              <TabsTrigger value="manual" className="flex flex-col gap-1 rounded-lg py-3">
+                <Edit3 className="size-5" aria-hidden="true" />
+                <span className="text-xs sm:text-sm">Enter manually</span>
               </TabsTrigger>
             </TabsList>
 
-            <TabsContent value="scan" className="space-y-6">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-              >
-                <Card className="card-enhanced shadow-large">
-                  <CardHeader className="gradient-secondary">
-                    <CardTitle className="text-green-800 flex items-center gap-2">
-                      <Camera className="h-6 w-6" />
-                      Scan Nutrition Facts
-                    </CardTitle>
-                    <CardDescription>Take a photo of the nutrition facts label or upload an image</CardDescription>
-                  </CardHeader>
-                  <CardContent className="pt-6">
-                    <div className="space-y-4">
-                      <div className="border-2 border-dashed border-green-300 rounded-xl p-8 text-center bg-green-50">
-                        {isScanning ? (
-                          <div className="space-y-4">
-                            <div className="animate-spin mx-auto">
-                              <Scan className="h-12 w-12 text-green-600" />
-                            </div>
-                            <p className="text-green-700 font-medium">Analyzing nutrition facts...</p>
-                            <Progress value={75} className="w-full" />
-                          </div>
-                        ) : (
-                          <div className="space-y-4">
-                            <Camera className="h-16 w-16 text-green-400 mx-auto" />
-                            <div>
-                              <h3 className="font-semibold text-green-800 mb-2">Scan Nutrition Label</h3>
-                              <p className="text-sm text-green-600 mb-4">
-                                Point your camera at the nutrition facts panel on the package
-                              </p>
-                            </div>
-                            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                              <Button onClick={simulateScanning} className="btn-primary">
-                                <Camera className="h-4 w-4 mr-2" />
-                                Open Camera
-                              </Button>
-                              <Button
-                                variant="outline"
-                                onClick={() => fileInputRef.current?.click()}
-                                className="border-green-300 text-green-700 hover:bg-green-50"
-                              >
-                                <Scan className="h-4 w-4 mr-2" />
-                                Upload Image
-                              </Button>
-                              <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={simulateScanning}
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </div>
+            <TabsContent value="search">
+              <Card className="card-enhanced shadow-large">
+                <CardHeader>
+                  <CardTitle className="text-green-800">Find a packaged food</CardTitle>
+                  <CardDescription>Search the product database, then compare a serving with your daily targets.</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-5">
+                  <form
+                    role="search"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      void searchProducts(searchQuery)
+                    }}
+                    className="flex gap-2"
+                  >
+                    <Label htmlFor="nutrition-product-search" className="sr-only">Search by food, brand, or category</Label>
+                    <Input
+                      id="nutrition-product-search"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      placeholder="Try oats, bread, or beans"
+                      autoComplete="off"
+                    />
+                    <Button type="submit" disabled={isSearching || !searchQuery.trim()} aria-label="Search products">
+                      {isSearching ? <Loader2 data-icon="inline-start" className="animate-spin" aria-hidden="true" /> : <Search data-icon="inline-start" aria-hidden="true" />}
+                    </Button>
+                  </form>
 
-                      {/* Category Filter */}
-                      <div className="flex flex-wrap gap-2">
-                        {PRODUCT_CATEGORIES.map((cat) => (
+                  <div className="flex flex-wrap gap-2" aria-label="Filter products by category">
+                    {PRODUCT_CATEGORIES.map((category) => (
+                      <Button
+                        key={category.value}
+                        type="button"
+                        variant={selectedCategory === category.value ? "default" : "outline"}
+                        size="sm"
+                        className="rounded-full"
+                        onClick={() => {
+                          setSelectedCategory(category.value)
+                          if (searchQuery.trim()) void searchProducts(searchQuery, category.value)
+                        }}
+                      >
+                        {category.label}
+                      </Button>
+                    ))}
+                  </div>
+
+                  {searchError && <p role="alert" className="text-sm text-destructive">{searchError}</p>}
+                  {searchResults.length > 0 && (
+                    <div className="flex flex-col gap-3" aria-live="polite">
+                      <h3 className="text-sm font-medium text-muted-foreground">{searchResults.length} matching foods</h3>
+                      {searchResults.map((product) => (
+                        <Button
+                          key={product.id}
+                          type="button"
+                          variant="outline"
+                          onClick={() => selectProduct(product)}
+                          className="h-auto w-full justify-between gap-4 rounded-xl p-4 text-left"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate font-semibold text-foreground">{product.name}</span>
+                            <span className="mt-1 block text-xs font-normal text-muted-foreground">
+                              {[product.brand, product.serving_size].filter(Boolean).join(" · ") || product.category || "Per serving"}
+                            </span>
+                            <span className="mt-2 block text-xs font-normal text-muted-foreground">
+                              Protein {product.protein_g ?? 0}g · Carbs {product.carbs_g ?? 0}g · Fat {product.fat_g ?? 0}g · Fiber {product.fiber_g ?? 0}g
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-right">
+                            <span className="block font-semibold text-primary">{product.calories ?? "—"}</span>
+                            <span className="text-xs font-normal text-muted-foreground">kcal</span>
+                          </span>
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                  {searchQuery.trim() && !isSearching && !searchError && searchResults.length === 0 && (
+                    <p className="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+                      No matching products yet. Try another term or enter the label manually.
+                    </p>
+                  )}
+                  {!searchQuery.trim() && popularProducts.length > 0 && (
+                    <div className="flex flex-col gap-3">
+                      <h3 className="text-sm font-medium text-muted-foreground">Recently added products</h3>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {popularProducts.slice(0, 6).map((product) => (
                           <Button
-                            key={cat.value}
-                            variant={selectedCategory === cat.value ? "default" : "outline"}
-                            size="sm"
-                            onClick={() => setSelectedCategory(cat.value)}
-                            className={`rounded-full text-xs ${
-                              selectedCategory === cat.value 
-                                ? "bg-emerald-600 hover:bg-emerald-700" 
-                                : "border-emerald-200 text-emerald-700 hover:bg-emerald-50 bg-transparent"
-                            }`}
+                            key={product.id}
+                            type="button"
+                            variant="outline"
+                            onClick={() => selectProduct(product)}
+                            className="h-auto justify-start gap-3 rounded-xl p-3 text-left"
                           >
-                            {cat.label}
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 font-semibold text-primary">
+                              {product.name.charAt(0).toUpperCase()}
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-medium text-foreground">{product.name}</span>
+                              <span className="text-xs font-normal text-muted-foreground">{product.calories ?? "—"} kcal</span>
+                            </span>
                           </Button>
                         ))}
                       </div>
-
-                      {/* Recent Searches */}
-                    {!searchQuery && recentSearches.length > 0 && (
-                      <div className="mt-6">
-                        <h4 className="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
-                          <Clock className="h-4 w-4" />
-                          Recent Searches
-                        </h4>
-                        <div className="flex flex-wrap gap-2">
-                          {recentSearches.map((search, index) => (
-                            <Button
-                              key={index}
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setSearchQuery(search)
-                                searchProducts(search)
-                              }}
-                              className="rounded-full bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
-                            >
-                              {search}
-                            </Button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Search Results */}
-                    {searchResults.length > 0 && (
-                      <div className="mt-6">
-                        <h4 className="text-sm font-medium text-muted-foreground mb-3">
-                          Found {searchResults.length} results
-                        </h4>
-                        <div className="grid gap-3 max-h-[400px] overflow-y-auto pr-2">
-                          {searchResults.map((product) => (
-                            <div
-                              key={product.id}
-                              onClick={() => selectProduct(product)}
-                              className="p-4 border-2 border-gray-100 rounded-xl hover:border-emerald-300 hover:bg-emerald-50/50 cursor-pointer transition-all group"
-                            >
-                              <div className="flex items-start justify-between gap-4">
-                                <div className="flex-1 min-w-0">
-                                  <h5 className="font-semibold text-gray-900 group-hover:text-emerald-700 truncate">
-                                    {product.name}
-                                  </h5>
-                                  <p className="text-sm text-muted-foreground">
-                                    {product.brand && <span className="font-medium">{product.brand}</span>}
-                                    {product.brand && product.serving_size && " - "}
-                                    {product.serving_size}
-                                  </p>
-                                  {product.description && (
-                                    <p className="text-xs text-gray-500 mt-1 line-clamp-1">{product.description}</p>
-                                  )}
-                                </div>
-                                <div className="text-right flex-shrink-0">
-                                  <div className="text-lg font-bold text-emerald-600">{product.calories}</div>
-                                  <div className="text-xs text-muted-foreground">kcal</div>
-                                </div>
-                              </div>
-                              <div className="flex gap-4 mt-3 text-xs">
-                                <div className="flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                  <span className="text-gray-600">Protein: {product.protein}g</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-                                  <span className="text-gray-600">Carbs: {product.carbohydrates}g</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full bg-yellow-500"></span>
-                                  <span className="text-gray-600">Fat: {product.fat}g</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full bg-green-500"></span>
-                                  <span className="text-gray-600">Fiber: {product.fiber}g</span>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* No Results */}
-                    {searchQuery && searchResults.length === 0 && !isSearching && (
-                      <div className="mt-8 text-center py-8">
-                        <Search className="h-12 w-12 text-gray-300 mx-auto mb-3" />
-                        <h4 className="font-medium text-gray-700">No products found</h4>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Try a different search term or browse categories
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Popular Products */}
-                    {!searchQuery && popularProducts.length > 0 && (
-                      <div className="mt-6">
-                        <h4 className="text-sm font-medium text-muted-foreground mb-3 flex items-center gap-2">
-                          <TrendingUp className="h-4 w-4" />
-                          Popular Products
-                        </h4>
-                        <div className="grid sm:grid-cols-2 gap-3">
-                          {popularProducts.slice(0, 6).map((product) => (
-                            <div
-                              key={product.id}
-                              onClick={() => selectProduct(product)}
-                              className="p-3 border border-gray-100 rounded-xl hover:border-emerald-300 hover:bg-emerald-50/50 cursor-pointer transition-all group flex items-center gap-3"
-                            >
-                              <div className="w-10 h-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                                <span className="text-emerald-600 font-bold text-sm">
-                                  {product.name.charAt(0).toUpperCase()}
-                                </span>
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h5 className="font-medium text-sm text-gray-900 group-hover:text-emerald-700 truncate">
-                                  {product.name}
-                                </h5>
-                                <p className="text-xs text-muted-foreground">{product.calories} kcal</p>
-                              </div>
-                              <ArrowRight className="h-4 w-4 text-gray-400 group-hover:text-emerald-600 flex-shrink-0" />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
                     </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="scan">
+              <Card className="card-enhanced shadow-large">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-green-800">
+                    <Camera className="size-5" aria-hidden="true" />
+                    Read a nutrition facts label
+                  </CardTitle>
+                  <CardDescription>Capture the package label or choose a photo; review recognized values before analysis.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <LabelOcrScanner
+                    onRecognized={(recognized) => {
+                      setManualEntry(recognized)
+                      setNutritionData(null)
+                      setActiveTab("manual")
+                    }}
+                  />
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="manual">
+              <Card className="card-enhanced shadow-large">
+                <CardHeader>
+                  <CardTitle className="text-green-800">Review nutrition values</CardTitle>
+                  <CardDescription>Check the serving size and values, correct anything the scan misread, then analyze.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      handleManualSubmit()
+                    }}
+                    className="flex flex-col gap-5"
+                  >
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="flex flex-col gap-2">
+                        <Label htmlFor="nutrition-product-name">Food name</Label>
+                        <Input
+                          id="nutrition-product-name"
+                          required
+                          value={manualEntry.productName ?? ""}
+                          onChange={(event) => setManualEntry((current) => ({ ...current, productName: event.target.value }))}
+                          placeholder="e.g. Whole grain cereal"
+                        />
+                      </div>
+                      <div className="flex flex-col gap-2">
+                        <Label htmlFor="nutrition-serving-size">Serving size</Label>
+                        <Input
+                          id="nutrition-serving-size"
+                          value={manualEntry.servingSize ?? ""}
+                          onChange={(event) => setManualEntry((current) => ({ ...current, servingSize: event.target.value }))}
+                          placeholder="e.g. 30 g"
+                        />
+                      </div>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      {[
+                        { key: "energy", label: "Energy", unit: "kcal" },
+                        { key: "protein", label: "Protein", unit: "g" },
+                        { key: "totalFat", label: "Total fat", unit: "g" },
+                        { key: "saturatedFat", label: "Saturated fat", unit: "g" },
+                        { key: "transFat", label: "Trans fat", unit: "g" },
+                        { key: "addedSugars", label: "Added sugars", unit: "g" },
+                        { key: "sodium", label: "Sodium", unit: "mg" },
+                        { key: "fiber", label: "Fiber", unit: "g" },
+                        { key: "calcium", label: "Calcium", unit: "mg" },
+                        { key: "iron", label: "Iron", unit: "mg" },
+                        { key: "vitaminC", label: "Vitamin C", unit: "mg" },
+                        { key: "vitaminA", label: "Vitamin A", unit: "mcg" },
+                        { key: "iodine", label: "Iodine", unit: "mcg" },
+                      ].map((field) => (
+                        <div key={field.key} className="flex flex-col gap-2">
+                          <Label htmlFor={`nutrition-${field.key}`}>{field.label} ({field.unit})</Label>
+                          <Input
+                            id={`nutrition-${field.key}`}
+                            type="number"
+                            min="0"
+                            step="any"
+                            value={manualEntry[field.key as keyof NutritionData] ?? ""}
+                            onChange={(event) => setManualEntry((current) => ({
+                              ...current,
+                              [field.key]: event.target.value === "" ? undefined : Number(event.target.value),
+                            }))}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Values are per serving. OCR is an estimate; confirm it against the package. This analysis is general nutrition information, not medical advice.
+                    </p>
+                    <Button type="submit" disabled={!manualEntry.productName?.trim() || manualEntry.energy == null}>
+                      Analyze nutrition
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
             </TabsContent>
           </Tabs>
 
@@ -1370,7 +1213,7 @@ export default function NutritionScanner() {
               <Card className="card-enhanced shadow-large">
                 <CardHeader>
                   <CardTitle className="text-center text-2xl">
-                    Nutrition Rating for {nutritionData.productName}
+                    Nutrition snapshot for {nutritionData.productName}
                   </CardTitle>
                   <CardDescription className="text-center">
 Serving size: {nutritionData.servingSize} | Daily target: {getDailyValues().energy} kcal
@@ -1386,24 +1229,24 @@ Serving size: {nutritionData.servingSize} | Daily target: {getDailyValues().ener
                           bg: "bg-green-50",
                           border: "border-green-200",
                           icon: <CheckCircle className="h-16 w-16 text-green-500" />,
-                          title: "Excellent Choice!",
-                          description: "This product meets nutritional standards for children and is a healthy choice.",
+                          title: "Closer to your targets",
+                          description: "The tracked nutrients fall within the scanner’s reference bands for this serving.",
                         },
                         yellow: {
                           color: "text-yellow-600",
                           bg: "bg-yellow-50",
                           border: "border-yellow-200",
                           icon: <AlertTriangle className="h-16 w-16 text-yellow-500" />,
-                          title: "Moderate Choice",
-                          description: "This product is okay in moderation. Consider balancing with healthier options.",
+                          title: "Mixed nutrient profile",
+                          description: "Some tracked nutrients are higher or lower relative to your daily targets.",
                         },
                         red: {
                           color: "text-red-600",
                           bg: "bg-red-50",
                           border: "border-red-200",
                           icon: <XCircle className="h-16 w-16 text-red-500" />,
-                          title: "Limit This Product",
-                          description: "This product should be consumed sparingly. Look for healthier alternatives.",
+                          title: "Several values are high",
+                          description: "Several tracked nutrients are above your daily reference for one serving.",
                         },
                       }
 
@@ -1529,7 +1372,7 @@ Click on any nutrient to learn about its benefits, deficiency risks, and food so
                     </div>
                     <h3 className="font-bold text-green-700">Green - Go!</h3>
                     <p className="text-sm text-gray-600">
-                      Excellent nutritional choice. These foods provide good nutrition and can be eaten regularly.
+                      More of the beneficial nutrients or less of the nutrients to limit, compared with the selected reference values.
                     </p>
                   </div>
                   <div className="text-center space-y-3">
@@ -1538,7 +1381,7 @@ Click on any nutrient to learn about its benefits, deficiency risks, and food so
                     </div>
                     <h3 className="font-bold text-yellow-700">Yellow - Caution</h3>
                     <p className="text-sm text-gray-600">
-                      Moderate choice. Okay in moderation as part of a balanced diet.
+                      A mixed result. Consider these values alongside the rest of the meal and your daily targets.
                     </p>
                   </div>
                   <div className="text-center space-y-3">
@@ -1547,7 +1390,7 @@ Click on any nutrient to learn about its benefits, deficiency risks, and food so
                     </div>
                     <h3 className="font-bold text-red-700">Red - Stop</h3>
                     <p className="text-sm text-gray-600">
-                      Limit these foods. High in nutrients that should be consumed sparingly.
+                      One or more nutrients are above the selected reference bands for this serving; review the amounts.
                     </p>
                   </div>
                 </div>

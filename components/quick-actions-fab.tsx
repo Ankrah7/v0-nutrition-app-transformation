@@ -219,11 +219,10 @@ export function QuickActionsFAB() {
     {
       id: "scanner",
       label: "Scan Food",
-      description: appSettings.nutrition_scanner_enabled ? "Analyze nutrition" : "Coming Soon",
+      description: "Scan a food label",
       icon: Scan,
-      color: appSettings.nutrition_scanner_enabled ? "bg-emerald-500 hover:bg-emerald-600" : "bg-gray-400",
-      href: appSettings.nutrition_scanner_enabled ? "/nutrition-scanner" : undefined,
-      disabled: !appSettings.nutrition_scanner_enabled,
+      color: "bg-emerald-500 hover:bg-emerald-600",
+      href: "/nutrition-scanner",
     },
     {
       id: "meal",
