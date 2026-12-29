@@ -160,7 +160,7 @@ export function OrderingMethodsAdmin({ methods, onRefresh, toast }: OrderingMeth
 
       {/* Form for Add/Edit */}
       {(isAddingNew || editingId) && (
-        <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30">
+        <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/30">
           <CardHeader>
             <CardTitle className="text-lg">{editingId ? "Edit" : "Add New"} Ordering Method</CardTitle>
           </CardHeader>

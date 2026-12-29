@@ -29,7 +29,7 @@ export function ChatbotSelector({ chatOptions }: ChatbotSelectorProps) {
       description: "Medical information and healthcare insights",
       url: "https://www.medscape.com/ai-search",
       icon: "🏥",
-      color: "from-blue-500 to-blue-600",
+      color: "from-green-500 to-green-600",
       features: ["Medical expertise", "Healthcare guidance", "Evidence-based"],
     },
     {
@@ -37,7 +37,7 @@ export function ChatbotSelector({ chatOptions }: ChatbotSelectorProps) {
       description: "Personalized AI assistant for health queries",
       url: "https://moremi.ai/",
       icon: "🤖",
-      color: "from-purple-500 to-purple-600",
+      color: "from-emerald-500 to-emerald-600",
       features: ["Personalized responses", "Wellness focused", "Quick answers"],
     },
   ]

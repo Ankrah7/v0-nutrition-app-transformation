@@ -86,10 +86,10 @@ interface DeliveryTracking {
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: "Pending", color: "bg-yellow-100 text-yellow-800", icon: Clock },
-  confirmed: { label: "Confirmed", color: "bg-blue-100 text-blue-800", icon: CheckCircle },
+  confirmed: { label: "Confirmed", color: "bg-green-100 text-green-800", icon: CheckCircle },
   preparing: { label: "Preparing", color: "bg-orange-100 text-orange-800", icon: ChefHat },
-  ready: { label: "Ready", color: "bg-purple-100 text-purple-800", icon: Package },
-  out_for_delivery: { label: "On the Way", color: "bg-indigo-100 text-indigo-800", icon: Truck },
+  ready: { label: "Ready", color: "bg-emerald-100 text-emerald-800", icon: Package },
+  out_for_delivery: { label: "On the Way", color: "bg-emerald-100 text-emerald-800", icon: Truck },
   delivered: { label: "Delivered", color: "bg-green-100 text-green-800", icon: CheckCircle },
   completed: { label: "Completed", color: "bg-green-100 text-green-800", icon: CheckCircle },
   cancelled: { label: "Cancelled", color: "bg-red-100 text-red-800", icon: XCircle },
@@ -363,9 +363,9 @@ export default function OrdersPage() {
 
           {/* Driver Info */}
           {order.delivery_tracking?.driver_name && order.status === "out_for_delivery" && (
-            <div className="bg-blue-50 rounded-xl p-4">
+            <div className="bg-green-50 rounded-xl p-4">
               <h4 className="font-medium mb-3 flex items-center gap-2">
-                <Truck className="w-5 h-5 text-blue-600" />
+                <Truck className="w-5 h-5 text-green-600" />
                 Your Delivery Driver
               </h4>
               <div className="flex items-center justify-between">

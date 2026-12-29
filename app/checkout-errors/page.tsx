@@ -241,13 +241,13 @@ export default function CheckoutErrorsPage() {
       case "validation":
         return "border-yellow-200 bg-yellow-50 dark:bg-yellow-950 dark:border-yellow-800"
       case "promo":
-        return "border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800"
+        return "border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800"
       case "database":
         return "border-red-200 bg-red-50 dark:bg-red-950 dark:border-red-800"
       case "payment":
         return "border-orange-200 bg-orange-50 dark:bg-orange-950 dark:border-orange-800"
       case "system":
-        return "border-purple-200 bg-purple-50 dark:bg-purple-950 dark:border-purple-800"
+        return "border-emerald-200 bg-emerald-50 dark:bg-emerald-950 dark:border-emerald-800"
       default:
         return "border-gray-200 bg-gray-50"
     }
@@ -258,13 +258,13 @@ export default function CheckoutErrorsPage() {
       case "validation":
         return <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
       case "promo":
-        return <AlertCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        return <AlertCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
       case "database":
         return <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
       case "payment":
         return <AlertCircle className="w-5 h-5 text-orange-600 dark:text-orange-400" />
       case "system":
-        return <AlertCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+        return <AlertCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
       default:
         return <AlertCircle className="w-5 h-5" />
     }
@@ -355,7 +355,7 @@ export default function CheckoutErrorsPage() {
                       <ul className="space-y-2">
                         {error.solutions.map((solution, idx) => (
                           <li key={idx} className="flex gap-3 text-sm">
-                            <span className="text-blue-600 dark:text-blue-400 font-semibold flex-shrink-0">
+                            <span className="text-green-600 dark:text-green-400 font-semibold flex-shrink-0">
                               {idx + 1}.
                             </span>
                             <span className="text-gray-700 dark:text-gray-300">{solution}</span>
@@ -371,7 +371,7 @@ export default function CheckoutErrorsPage() {
         ))}
 
         {/* Error Handling Flow */}
-        <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800 mb-12">
+        <Card className="bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800 mb-12">
           <CardHeader>
             <CardTitle>Error Handling Flow</CardTitle>
           </CardHeader>
@@ -381,27 +381,27 @@ export default function CheckoutErrorsPage() {
             </p>
             <ol className="space-y-3 text-sm">
               <li className="flex gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">1.</span>
+                <span className="font-bold text-green-600 dark:text-green-400">1.</span>
                 <span className="text-gray-700 dark:text-gray-300">User fills checkout form (Name, Phone, Address if delivery)</span>
               </li>
               <li className="flex gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">2.</span>
+                <span className="font-bold text-green-600 dark:text-green-400">2.</span>
                 <span className="text-gray-700 dark:text-gray-300">Frontend validation checks for required fields</span>
               </li>
               <li className="flex gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">3.</span>
+                <span className="font-bold text-green-600 dark:text-green-400">3.</span>
                 <span className="text-gray-700 dark:text-gray-300">Order is created in database (with RLS checks)</span>
               </li>
               <li className="flex gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">4.</span>
+                <span className="font-bold text-green-600 dark:text-green-400">4.</span>
                 <span className="text-gray-700 dark:text-gray-300">Order items are inserted</span>
               </li>
               <li className="flex gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">5.</span>
+                <span className="font-bold text-green-600 dark:text-green-400">5.</span>
                 <span className="text-gray-700 dark:text-gray-300">Payment is processed (or COD confirmed)</span>
               </li>
               <li className="flex gap-3">
-                <span className="font-bold text-blue-600 dark:text-blue-400">6.</span>
+                <span className="font-bold text-green-600 dark:text-green-400">6.</span>
                 <span className="text-gray-700 dark:text-gray-300">Order confirmation displayed to user</span>
               </li>
             </ol>

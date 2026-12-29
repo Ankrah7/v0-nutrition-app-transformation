@@ -68,13 +68,13 @@ const DEFAULT_NUTRITION_TARGETS: NutritionTargets = {
 
 const NUTRIENT_CONFIG = {
   calories: { label: "Calories", unit: "kcal", min: 1200, max: 4000, step: 50, icon: Flame, color: "text-orange-600", bgColor: "bg-orange-50" },
-  protein: { label: "Protein", unit: "g", min: 20, max: 250, step: 5, icon: Beef, color: "text-purple-600", bgColor: "bg-purple-50" },
+  protein: { label: "Protein", unit: "g", min: 20, max: 250, step: 5, icon: Beef, color: "text-emerald-600", bgColor: "bg-emerald-50" },
   carbs: { label: "Carbohydrates", unit: "g", min: 100, max: 500, step: 10, icon: Apple, color: "text-amber-600", bgColor: "bg-amber-50" },
   fat: { label: "Total Fat", unit: "g", min: 30, max: 150, step: 5, icon: Scale, color: "text-yellow-600", bgColor: "bg-yellow-50" },
   saturated_fat: { label: "Saturated Fat", unit: "g", min: 5, max: 40, step: 1, icon: Scale, color: "text-red-600", bgColor: "bg-red-50" },
   fiber: { label: "Fiber", unit: "g", min: 15, max: 60, step: 1, icon: Sparkles, color: "text-green-600", bgColor: "bg-green-50" },
-  sodium: { label: "Sodium", unit: "mg", min: 500, max: 3500, step: 100, icon: Droplets, color: "text-blue-600", bgColor: "bg-blue-50" },
-  calcium: { label: "Calcium", unit: "mg", min: 500, max: 1500, step: 50, icon: Pill, color: "text-cyan-600", bgColor: "bg-cyan-50" },
+  sodium: { label: "Sodium", unit: "mg", min: 500, max: 3500, step: 100, icon: Droplets, color: "text-green-600", bgColor: "bg-green-50" },
+  calcium: { label: "Calcium", unit: "mg", min: 500, max: 1500, step: 50, icon: Pill, color: "text-teal-600", bgColor: "bg-teal-50" },
   iron: { label: "Iron", unit: "mg", min: 5, max: 30, step: 1, icon: Pill, color: "text-red-700", bgColor: "bg-red-50" },
   vitamin_c: { label: "Vitamin C", unit: "mg", min: 30, max: 200, step: 5, icon: Zap, color: "text-orange-500", bgColor: "bg-orange-50" },
   vitamin_a: { label: "Vitamin A", unit: "mcg", min: 300, max: 1500, step: 50, icon: Zap, color: "text-amber-500", bgColor: "bg-amber-50" },
@@ -82,10 +82,10 @@ const NUTRIENT_CONFIG = {
   vitamin_b12: { label: "Vitamin B12", unit: "mcg", min: 1, max: 10, step: 0.1, icon: Zap, color: "text-pink-600", bgColor: "bg-pink-50" },
   zinc: { label: "Zinc", unit: "mg", min: 5, max: 20, step: 1, icon: Pill, color: "text-slate-600", bgColor: "bg-slate-50" },
   omega3: { label: "Omega-3", unit: "g", min: 0.5, max: 5, step: 0.1, icon: Droplets, color: "text-teal-600", bgColor: "bg-teal-50" },
-  iodine: { label: "Iodine", unit: "mcg", min: 50, max: 300, step: 10, icon: Pill, color: "text-indigo-600", bgColor: "bg-indigo-50" },
+  iodine: { label: "Iodine", unit: "mcg", min: 50, max: 300, step: 10, icon: Pill, color: "text-emerald-600", bgColor: "bg-emerald-50" },
   potassium: { label: "Potassium", unit: "mg", min: 2000, max: 6000, step: 100, icon: Pill, color: "text-emerald-600", bgColor: "bg-emerald-50" },
-  magnesium: { label: "Magnesium", unit: "mg", min: 200, max: 600, step: 10, icon: Pill, color: "text-violet-600", bgColor: "bg-violet-50" },
-  water_glasses: { label: "Water (glasses)", unit: "glasses", min: 4, max: 16, step: 1, icon: Droplets, color: "text-blue-500", bgColor: "bg-blue-50" },
+  magnesium: { label: "Magnesium", unit: "mg", min: 200, max: 600, step: 10, icon: Pill, color: "text-emerald-600", bgColor: "bg-emerald-50" },
+  water_glasses: { label: "Water (glasses)", unit: "glasses", min: 4, max: 16, step: 1, icon: Droplets, color: "text-green-500", bgColor: "bg-green-50" },
 }
 
 interface PreferencesSectionProps {
@@ -578,7 +578,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
               {/* Hydration Reminders */}
               <div className="flex items-center justify-between p-4 bg-background rounded-lg shadow-sm border border-border">
                 <div className="flex items-center gap-3">
-                  <Droplets className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <Droplets className="w-5 h-5 text-green-600 dark:text-green-400" />
                   <div>
                     <p className="font-medium text-foreground">Hydration Reminders</p>
                     <p className="text-sm text-muted-foreground">Stay hydrated throughout the day (7 AM - 10 PM)</p>
@@ -593,14 +593,14 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
               </div>
 
               {preferences.hydration_reminders_enabled && (
-                <div className="ml-8 p-4 bg-blue-50 dark:bg-blue-950/50 rounded-lg">
-                  <label className="block text-sm font-medium text-blue-900 dark:text-blue-100 mb-2">Reminder Frequency</label>
+                <div className="ml-8 p-4 bg-green-50 dark:bg-green-950/50 rounded-lg">
+                  <label className="block text-sm font-medium text-green-900 dark:text-green-100 mb-2">Reminder Frequency</label>
                   <select
                     value={preferences.hydration_interval_hours || 2}
                     onChange={(e) =>
                       setPreferences({ ...preferences, hydration_interval_hours: Number.parseInt(e.target.value) })
                     }
-                    className="w-full p-2 border border-blue-200 dark:border-blue-800 rounded-lg bg-background text-foreground"
+                    className="w-full p-2 border border-green-200 dark:border-green-800 rounded-lg bg-background text-foreground"
                   >
                     {HYDRATION_INTERVALS.map((interval) => (
                       <option key={interval.value} value={interval.value}>
@@ -614,7 +614,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
               {/* Daily Summary */}
               <div className="flex items-center justify-between p-4 bg-background rounded-lg shadow-sm border border-border">
                 <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                  <Calendar className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                   <div>
                     <p className="font-medium text-foreground">Daily Summary</p>
                     <p className="text-sm text-muted-foreground">Evening recap of your nutrition progress</p>
@@ -627,13 +627,13 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
               </div>
 
               {preferences.daily_summary_enabled && (
-                <div className="ml-8 p-4 bg-purple-50 dark:bg-purple-950/50 rounded-lg">
-                  <label className="block text-sm font-medium text-purple-900 dark:text-purple-100 mb-2">Summary Time</label>
+                <div className="ml-8 p-4 bg-emerald-50 dark:bg-emerald-950/50 rounded-lg">
+                  <label className="block text-sm font-medium text-emerald-900 dark:text-emerald-100 mb-2">Summary Time</label>
                   <input
                     type="time"
                     value={formatTimeForDisplay(preferences.daily_summary_time)}
                     onChange={(e) => setPreferences({ ...preferences, daily_summary_time: e.target.value })}
-                    className="w-full p-2 border border-purple-200 dark:border-purple-800 rounded-lg bg-background text-foreground"
+                    className="w-full p-2 border border-emerald-200 dark:border-emerald-800 rounded-lg bg-background text-foreground"
                   />
                 </div>
               )}
@@ -701,7 +701,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Dinner Time */}
           <div className="p-4 bg-background rounded-lg shadow-sm border border-border">
             <div className="flex items-center gap-2 mb-2">
-              <Moon className="w-4 h-4 text-indigo-500" />
+              <Moon className="w-4 h-4 text-emerald-500" />
               <label className="font-medium text-foreground">Dinner</label>
             </div>
             <input
@@ -890,7 +890,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
                     }}
                     className={
                       isSelected
-                        ? "bg-purple-600 hover:bg-purple-700 text-white border-purple-600 dark:bg-purple-600 dark:hover:bg-purple-700 dark:text-white dark:border-purple-600"
+                        ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 dark:bg-emerald-600 dark:hover:bg-emerald-700 dark:text-white dark:border-emerald-600"
                         : "bg-background hover:bg-muted text-foreground border-input dark:bg-background dark:hover:bg-muted dark:text-foreground"
                     }
                   >
@@ -901,7 +901,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
               })}
             </div>
             {bodyOrgans.length > 0 && (
-              <p className="text-xs text-purple-700 dark:text-purple-400 mt-2">
+              <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-2">
                 {bodyOrgans.length} area{bodyOrgans.length > 1 ? "s" : ""} selected
               </p>
             )}
@@ -910,14 +910,14 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
       </Card>
 
       {/* Delivery Preferences Section */}
-      <Card className="p-6 border-2 border-blue-200 dark:border-blue-800 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/50 dark:to-indigo-950/50">
+      <Card className="p-6 border-2 border-green-200 dark:border-green-800 bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-950/50 dark:to-emerald-950/50">
         <div className="flex items-center gap-3 mb-6">
-          <div className="p-2 bg-blue-500 rounded-lg">
+          <div className="p-2 bg-green-500 rounded-lg">
             <Truck className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100">Delivery & Payment Preferences</h3>
-            <p className="text-sm text-blue-700 dark:text-blue-300">Save your default delivery information for faster checkout</p>
+            <h3 className="text-lg font-semibold text-green-900 dark:text-green-100">Delivery & Payment Preferences</h3>
+            <p className="text-sm text-green-700 dark:text-green-300">Save your default delivery information for faster checkout</p>
           </div>
         </div>
 
@@ -925,7 +925,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Full Name */}
           <div className="space-y-2">
             <Label htmlFor="delivery_full_name" className="flex items-center gap-2 text-foreground">
-              <Home className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Home className="w-4 h-4 text-green-600 dark:text-green-400" />
               Full Name
             </Label>
             <Input
@@ -940,7 +940,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Phone */}
           <div className="space-y-2">
             <Label htmlFor="delivery_phone" className="flex items-center gap-2 text-foreground">
-              <Phone className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Phone className="w-4 h-4 text-green-600 dark:text-green-400" />
               Phone Number
             </Label>
             <Input
@@ -955,7 +955,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Email */}
           <div className="space-y-2">
             <Label htmlFor="delivery_email" className="flex items-center gap-2 text-foreground">
-              <Mail className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Mail className="w-4 h-4 text-green-600 dark:text-green-400" />
               Email Address
             </Label>
             <Input
@@ -971,7 +971,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Region */}
           <div className="space-y-2">
             <Label htmlFor="delivery_region" className="flex items-center gap-2 text-foreground">
-              <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
               Region
             </Label>
             <Select
@@ -999,7 +999,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* City */}
           <div className="space-y-2">
             <Label htmlFor="delivery_city" className="flex items-center gap-2 text-foreground">
-              <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
               City/Town
             </Label>
             <Input
@@ -1014,7 +1014,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Preferred Delivery Method */}
           <div className="space-y-2">
             <Label className="flex items-center gap-2 text-foreground">
-              <Truck className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <Truck className="w-4 h-4 text-green-600 dark:text-green-400" />
               Preferred Delivery Method
             </Label>
             <Select
@@ -1034,7 +1034,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Address - Full width */}
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="delivery_address" className="flex items-center gap-2 text-foreground">
-              <MapPin className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <MapPin className="w-4 h-4 text-green-600 dark:text-green-400" />
               Delivery Address
             </Label>
             <Textarea
@@ -1049,7 +1049,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Preferred Payment Method */}
           <div className="space-y-2">
             <Label className="flex items-center gap-2 text-foreground">
-              <CreditCard className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <CreditCard className="w-4 h-4 text-green-600 dark:text-green-400" />
               Preferred Payment Method
             </Label>
             <Select
@@ -1071,7 +1071,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Preferred Ordering Method */}
           <div className="space-y-2">
             <Label className="flex items-center gap-2 text-foreground">
-              <ShoppingCart className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <ShoppingCart className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               Preferred Ordering Method
             </Label>
             <Select
@@ -1095,7 +1095,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
           {/* Delivery Notes - Full width */}
           <div className="space-y-2 md:col-span-2">
             <Label htmlFor="delivery_notes" className="flex items-center gap-2 text-foreground">
-              <AlertCircle className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+              <AlertCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
               Delivery Notes (Optional)
             </Label>
             <Textarea
@@ -1110,7 +1110,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
       </Card>
 
       {/* Nutrition Targets Section */}
-      <Card className="p-6 border-2 border-teal-200 dark:border-teal-800 bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-950/50 dark:to-cyan-950/50">
+      <Card className="p-6 border-2 border-teal-200 dark:border-teal-800 bg-gradient-to-br from-teal-50 to-teal-50 dark:from-teal-950/50 dark:to-teal-950/50">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-teal-500 rounded-lg">
@@ -1132,10 +1132,10 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
         </div>
 
         {/* Calculator Link */}
-        <div className="flex items-center gap-2 p-3 mb-6 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg">
-          <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+        <div className="flex items-center gap-2 p-3 mb-6 bg-green-50 dark:bg-green-950/50 border border-green-200 dark:border-green-800 rounded-lg">
+          <Sparkles className="w-5 h-5 text-green-600 dark:text-green-400" />
           <div className="flex-1">
-            <p className="text-sm text-blue-800 dark:text-blue-200">
+            <p className="text-sm text-green-800 dark:text-green-200">
               Not sure what your targets should be? Use a nutrition calculator to find your personalized needs.
             </p>
           </div>
@@ -1143,7 +1143,7 @@ export default function PreferencesSection({ user }: PreferencesSectionProps) {
             href="https://calculator.thevegangym.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 whitespace-nowrap"
+            className="flex items-center gap-1 text-sm font-medium text-green-600 dark:text-green-400 hover:text-green-800 dark:hover:text-green-300 whitespace-nowrap"
           >
             Calculate <ExternalLink className="w-4 h-4" />
           </a>

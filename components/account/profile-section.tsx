@@ -239,9 +239,9 @@ export default function ProfileSection({ user }: ProfileSectionProps) {
               className="w-full"
             />
           </div>
-          <div className="flex items-gap-2 bg-blue-50 border border-blue-200 p-3 rounded-lg">
-            <AlertCircle className="h-4 w-4 text-blue-600 mr-2 flex-shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-700">Password must be at least 8 characters long</p>
+          <div className="flex items-gap-2 bg-green-50 border border-green-200 p-3 rounded-lg">
+            <AlertCircle className="h-4 w-4 text-green-600 mr-2 flex-shrink-0 mt-0.5" />
+            <p className="text-sm text-green-700">Password must be at least 8 characters long</p>
           </div>
           <Button type="submit" disabled={loading} className="w-full bg-green-600 hover:bg-green-700 text-white">
             {loading ? "Updating..." : "Update Password"}

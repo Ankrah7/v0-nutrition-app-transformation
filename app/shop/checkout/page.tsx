@@ -652,7 +652,7 @@ export default function CheckoutPage() {
                       <RadioGroupItem value="pickup" className="mt-1" />
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <MapPin className="w-5 h-5 text-blue-600" />
+                          <MapPin className="w-5 h-5 text-green-600" />
                           <span className="font-medium">KATH Delivery</span>
                         </div>
                         <p className="text-sm text-muted-foreground mt-1">Free Delivery to KATH Clinical Students' Hostel and Doctor's Flat</p>
@@ -753,7 +753,7 @@ export default function CheckoutPage() {
                         }`}
                     >
                       <RadioGroupItem value="card" />
-                      <CreditCard className="w-5 h-5 text-blue-600" />
+                      <CreditCard className="w-5 h-5 text-green-600" />
                       <div className="flex-1">
                         <span className="font-medium">Credit/Debit Card</span>
                         <p className="text-sm text-muted-foreground">Visa, Mastercard</p>
@@ -818,8 +818,8 @@ export default function CheckoutPage() {
                 <Separator />
 
                 {/* Order Method Summary */}
-                <div className="bg-purple-50 dark:bg-purple-950 border border-purple-200 dark:border-purple-800 rounded-lg p-3 space-y-2">
-                  <p className="text-xs font-semibold text-purple-900 dark:text-purple-100">ORDER METHOD</p>
+                <div className="bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 rounded-lg p-3 space-y-2">
+                  <p className="text-xs font-semibold text-emerald-900 dark:text-emerald-100">ORDER METHOD</p>
                   <p className="text-sm font-medium text-foreground capitalize">
                     {orderingMethod === "cart" && "🛒 Shopping Cart"}
                     {orderingMethod === "whatsapp" && "📱 WhatsApp"}

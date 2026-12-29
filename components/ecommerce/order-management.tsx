@@ -24,10 +24,10 @@ interface OrderManagementProps {
 
 const ORDER_STATUSES: { value: OrderStatus; label: string; color: string; icon: any }[] = [
   { value: "pending", label: "Pending", color: "bg-yellow-100 text-yellow-800", icon: Clock },
-  { value: "confirmed", label: "Confirmed", color: "bg-blue-100 text-blue-800", icon: CheckCircle },
-  { value: "preparing", label: "Preparing", color: "bg-purple-100 text-purple-800", icon: ChefHat },
+  { value: "confirmed", label: "Confirmed", color: "bg-green-100 text-green-800", icon: CheckCircle },
+  { value: "preparing", label: "Preparing", color: "bg-emerald-100 text-emerald-800", icon: ChefHat },
   { value: "ready", label: "Ready", color: "bg-green-100 text-green-800", icon: Package },
-  { value: "out_for_delivery", label: "Out for Delivery", color: "bg-indigo-100 text-indigo-800", icon: Truck },
+  { value: "out_for_delivery", label: "Out for Delivery", color: "bg-emerald-100 text-emerald-800", icon: Truck },
   { value: "delivered", label: "Delivered", color: "bg-emerald-100 text-emerald-800", icon: CheckCircle },
   { value: "cancelled", label: "Cancelled", color: "bg-red-100 text-red-800", icon: XCircle },
   { value: "refunded", label: "Refunded", color: "bg-gray-100 text-gray-800", icon: RefreshCw },
@@ -35,7 +35,7 @@ const ORDER_STATUSES: { value: OrderStatus; label: string; color: string; icon: 
 
 const PAYMENT_STATUS_COLORS: Record<PaymentStatus, string> = {
   pending: "bg-yellow-100 text-yellow-800",
-  processing: "bg-blue-100 text-blue-800",
+  processing: "bg-green-100 text-green-800",
   completed: "bg-green-100 text-green-800",
   failed: "bg-red-100 text-red-800",
   refunded: "bg-gray-100 text-gray-800",
@@ -325,11 +325,11 @@ export default function OrderManagement({ storeId }: OrderManagementProps) {
     <div className="space-y-6">
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
-        <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+        <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
           <CardContent className="pt-4 pb-4">
             <div className="text-center">
-              <p className="text-2xl font-bold text-blue-700">{stats.total}</p>
-              <p className="text-xs text-blue-600">Total Orders</p>
+              <p className="text-2xl font-bold text-green-700">{stats.total}</p>
+              <p className="text-xs text-green-600">Total Orders</p>
             </div>
           </CardContent>
         </Card>
@@ -341,11 +341,11 @@ export default function OrderManagement({ storeId }: OrderManagementProps) {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200">
           <CardContent className="pt-4 pb-4">
             <div className="text-center">
-              <p className="text-2xl font-bold text-purple-700">{stats.preparing}</p>
-              <p className="text-xs text-purple-600">Preparing</p>
+              <p className="text-2xl font-bold text-emerald-700">{stats.preparing}</p>
+              <p className="text-xs text-emerald-600">Preparing</p>
             </div>
           </CardContent>
         </Card>
@@ -357,11 +357,11 @@ export default function OrderManagement({ storeId }: OrderManagementProps) {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-gradient-to-br from-indigo-50 to-indigo-100 border-indigo-200">
+        <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200">
           <CardContent className="pt-4 pb-4">
             <div className="text-center">
-              <p className="text-2xl font-bold text-indigo-700">{stats.delivered}</p>
-              <p className="text-xs text-indigo-600">Delivered</p>
+              <p className="text-2xl font-bold text-emerald-700">{stats.delivered}</p>
+              <p className="text-xs text-emerald-600">Delivered</p>
             </div>
           </CardContent>
         </Card>

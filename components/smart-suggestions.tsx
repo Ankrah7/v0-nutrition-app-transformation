@@ -188,7 +188,7 @@ export function SmartSuggestions({ userId }: SmartSuggestionsProps) {
           type: "goal",
           title: "Stay Hydrated!",
           description: `You've had ${waterGlasses} of ${waterGoal} glasses today. Time for a water break!`,
-          icon: <Droplets className="h-5 w-5 text-blue-500" />,
+          icon: <Droplets className="h-5 w-5 text-green-500" />,
           priority: 2,
         })
       }
@@ -306,7 +306,7 @@ export function SmartSuggestions({ userId }: SmartSuggestionsProps) {
           imageUrl: book.cover_image_url || undefined,
           action: book.purchase_url ? { label: "Get Book", href: book.purchase_url } : undefined,
           secondaryAction: book.preview_url ? { label: "Preview", href: book.preview_url } : undefined,
-          icon: <BookOpen className="h-5 w-5 text-indigo-500" />,
+          icon: <BookOpen className="h-5 w-5 text-emerald-500" />,
           priority: 3 + index,
         })
       })
@@ -340,7 +340,7 @@ export function SmartSuggestions({ userId }: SmartSuggestionsProps) {
           title: "Explore VitaVege",
           description: "Discover new plant-based recipes and track your nutrition journey.",
           action: { label: "Browse Recipes", href: "/meal-planner" },
-          icon: <Sparkles className="h-5 w-5 text-purple-500" />,
+          icon: <Sparkles className="h-5 w-5 text-emerald-500" />,
           priority: 1,
         })
       }
@@ -384,7 +384,7 @@ export function SmartSuggestions({ userId }: SmartSuggestionsProps) {
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
-              <Sparkles className="h-5 w-5 text-purple-500" />
+              <Sparkles className="h-5 w-5 text-emerald-500" />
               Smart Suggestions
             </CardTitle>
             <CardDescription className="text-xs sm:text-sm">
@@ -412,9 +412,9 @@ export function SmartSuggestions({ userId }: SmartSuggestionsProps) {
                   suggestion.type === "achievement"
                     ? "bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-950/30 dark:to-yellow-950/30 border-amber-200 dark:border-amber-800"
                     : suggestion.type === "goal"
-                    ? "bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-950/30 dark:to-cyan-950/30 border-blue-200 dark:border-blue-800"
+                    ? "bg-gradient-to-br from-green-50 to-teal-50 dark:from-green-950/30 dark:to-teal-950/30 border-green-200 dark:border-green-800"
                     : suggestion.type === "book"
-                    ? "bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950/30 dark:to-purple-950/30 border-indigo-200 dark:border-indigo-800"
+                    ? "bg-gradient-to-br from-emerald-50 to-emerald-50 dark:from-emerald-950/30 dark:to-emerald-950/30 border-emerald-200 dark:border-emerald-800"
                     : suggestion.type === "factsheet"
                     ? "bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-950/30 dark:to-emerald-950/30 border-teal-200 dark:border-teal-800"
                     : "hover:bg-muted/50"
@@ -427,9 +427,9 @@ export function SmartSuggestions({ userId }: SmartSuggestionsProps) {
                         suggestion.type === "achievement"
                           ? "bg-amber-100 dark:bg-amber-900"
                           : suggestion.type === "goal"
-                          ? "bg-blue-100 dark:bg-blue-900"
+                          ? "bg-green-100 dark:bg-green-900"
                           : suggestion.type === "book"
-                          ? "bg-indigo-100 dark:bg-indigo-900"
+                          ? "bg-emerald-100 dark:bg-emerald-900"
                           : suggestion.type === "factsheet"
                           ? "bg-teal-100 dark:bg-teal-900"
                           : "bg-muted"
@@ -448,9 +448,9 @@ export function SmartSuggestions({ userId }: SmartSuggestionsProps) {
                           suggestion.type === "achievement"
                             ? "bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300"
                             : suggestion.type === "goal"
-                            ? "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300"
+                            ? "bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300"
                             : suggestion.type === "book"
-                            ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900 dark:text-indigo-300"
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300"
                             : suggestion.type === "factsheet"
                             ? "bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-300"
                             : ""

@@ -144,9 +144,9 @@ const nutrientInfo = {
   protein: {
     name: "Protein",
     icon: <Muscle className="h-5 w-5" />,
-    color: "text-purple-600",
-    bgColor: "bg-purple-50",
-    borderColor: "border-purple-200",
+    color: "text-emerald-600",
+    bgColor: "bg-emerald-50",
+    borderColor: "border-emerald-200",
     benefits: [
       "Builds and repairs muscles and tissues",
       "Supports immune system function",
@@ -199,9 +199,9 @@ const nutrientInfo = {
   calcium: {
     name: "Calcium",
     icon: <Bone className="h-5 w-5" />,
-    color: "text-blue-600",
-    bgColor: "bg-blue-50",
-    borderColor: "border-blue-200",
+    color: "text-green-600",
+    bgColor: "bg-green-50",
+    borderColor: "border-green-200",
     benefits: [
       "Builds and maintains strong bones and teeth",
       "Essential for muscle function and nerve transmission",
@@ -372,9 +372,9 @@ const nutrientInfo = {
   iodine: {
     name: "Iodine",
     icon: <Brain className="h-5 w-5" />,
-    color: "text-indigo-600",
-    bgColor: "bg-indigo-50",
-    borderColor: "border-indigo-200",
+    color: "text-emerald-600",
+    bgColor: "bg-emerald-50",
+    borderColor: "border-emerald-200",
     benefits: [
       "Essential for thyroid hormone production",
       "Critical for brain development and cognitive function",
@@ -844,7 +844,7 @@ export default function NutritionScanner() {
 
               {info.goodSources && (
                 <div>
-                  <h5 className="font-semibold text-blue-700 mb-2 flex items-center gap-1">
+                  <h5 className="font-semibold text-green-700 mb-2 flex items-center gap-1">
                     <Heart className="h-4 w-4" />
                     Best Food Sources
                   </h5>
@@ -860,14 +860,14 @@ export default function NutritionScanner() {
 
               {info.recommendations && (
                 <div>
-                  <h5 className="font-semibold text-purple-700 mb-2 flex items-center gap-1">
+                  <h5 className="font-semibold text-emerald-700 mb-2 flex items-center gap-1">
                     <Target className="h-4 w-4" />
                     Recommendations
                   </h5>
                   <ul className="text-xs space-y-1">
                     {info.recommendations.map((rec, index) => (
                       <li key={index} className="flex items-start gap-1">
-                        <span className="text-purple-500 mt-0.5">•</span>
+                        <span className="text-emerald-500 mt-0.5">•</span>
                         <span>{rec}</span>
                       </li>
                     ))}
@@ -884,7 +884,7 @@ export default function NutritionScanner() {
   // Show loading state while checking settings
   if (checkingSettings) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50 dark:from-background dark:via-background dark:to-background pb-24">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-50 dark:from-background dark:via-background dark:to-background pb-24">
         <div className="container-responsive py-6 sm:py-8">
           <div className="animate-pulse space-y-4">
             <div className="h-10 w-64 bg-muted rounded" />
@@ -898,17 +898,17 @@ export default function NutritionScanner() {
   // Show Coming Soon page if feature is disabled
   if (!appSettings.nutrition_scanner_enabled) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-violet-50 via-purple-50 to-indigo-50 dark:from-background dark:via-background dark:to-background pb-24">
+      <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-50 dark:from-background dark:via-background dark:to-background pb-24">
         <div className="container-responsive py-6 sm:py-8">
           <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
             <div className="relative mb-8">
-              <div className="absolute inset-0 bg-gradient-to-r from-violet-400 to-purple-400 rounded-full blur-2xl opacity-30 animate-pulse"></div>
-              <div className="relative p-8 bg-gradient-to-br from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-full">
-                <Scan className="h-16 w-16 text-violet-600 dark:text-violet-400" />
+              <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 to-emerald-400 rounded-full blur-2xl opacity-30 animate-pulse"></div>
+              <div className="relative p-8 bg-gradient-to-br from-emerald-100 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-900/30 rounded-full">
+                <Scan className="h-16 w-16 text-emerald-600 dark:text-emerald-400" />
               </div>
             </div>
             
-            <Badge className="mb-4 px-4 py-2 text-sm bg-gradient-to-r from-violet-500 to-purple-500 text-white border-0">
+            <Badge className="mb-4 px-4 py-2 text-sm bg-gradient-to-r from-emerald-500 to-emerald-500 text-white border-0">
               <Clock className="h-4 w-4 mr-2" />
               Coming Soon
             </Badge>
@@ -924,7 +924,7 @@ export default function NutritionScanner() {
             
             <div className="flex flex-col sm:flex-row gap-4">
               <Link href="/">
-                <Button className="btn-primary bg-violet-600 hover:bg-violet-700">
+                <Button className="btn-primary bg-emerald-600 hover:bg-emerald-700">
                   <Home className="h-4 w-4 mr-2" />
                   Back to Home
                 </Button>
@@ -937,24 +937,24 @@ export default function NutritionScanner() {
               </Link>
             </div>
             
-            <Card className="mt-12 max-w-lg border-violet-200 dark:border-violet-800 bg-violet-50/50 dark:bg-violet-950/20">
+            <Card className="mt-12 max-w-lg border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20">
               <CardContent className="pt-6">
                 <h3 className="font-semibold text-foreground mb-2">What to expect:</h3>
                 <ul className="text-sm text-muted-foreground space-y-2 text-left">
                   <li className="flex items-start gap-2">
-                    <Camera className="h-4 w-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <Camera className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                     Scan nutrition labels with your camera
                   </li>
                   <li className="flex items-start gap-2">
-                    <BarChart3 className="h-4 w-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <BarChart3 className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                     Get detailed nutritional breakdown instantly
                   </li>
                   <li className="flex items-start gap-2">
-                    <Sparkles className="h-4 w-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <Sparkles className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                     AI-powered health recommendations
                   </li>
                   <li className="flex items-start gap-2">
-                    <CheckCircle className="h-4 w-4 text-violet-600 mt-0.5 flex-shrink-0" />
+                    <CheckCircle className="h-4 w-4 text-emerald-600 mt-0.5 flex-shrink-0" />
                     Track scanned foods in your daily intake
                   </li>
                 </ul>
@@ -967,7 +967,7 @@ export default function NutritionScanner() {
   }
 
   return (
-    <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 min-h-screen">
+    <div className="bg-gradient-to-br from-green-50 via-emerald-50 to-emerald-50 min-h-screen">
       {/* Hero Section */}
       <section className="relative py-12 sm:py-16">
         <div className="container-responsive">
@@ -980,10 +980,10 @@ export default function NutritionScanner() {
                   Back to Home
                 </Button>
               </Link>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-blue-800 mb-4 leading-tight">
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-green-800 mb-4 leading-tight">
                 Nutrition <span className="gradient-text">Scanner</span>
               </h1>
-              <p className="text-lg sm:text-xl text-blue-600 mb-6 leading-relaxed">
+              <p className="text-lg sm:text-xl text-green-600 mb-6 leading-relaxed">
                 Scan packaged foods to get instant nutrition ratings and detailed nutrient information for children aged
                 1-18 years in Ghana
               </p>
@@ -1005,7 +1005,7 @@ export default function NutritionScanner() {
 
             {/* Hero Image */}
             <div className="relative animate-scale-in">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-purple-500/20 rounded-3xl blur-2xl"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-green-400/20 to-emerald-500/20 rounded-3xl blur-2xl"></div>
               <div className="relative overflow-hidden rounded-3xl shadow-2xl">
                 <Image
                   src="/images/supplement-capsule.jpg"
@@ -1014,7 +1014,7 @@ export default function NutritionScanner() {
                   height={400}
                   className="w-full h-auto object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-blue-900/30 to-transparent"></div>
+                <div className="absolute inset-0 bg-gradient-to-t from-green-900/30 to-transparent"></div>
                 <div className="absolute bottom-4 left-4 right-4">
                   <div className="glass-green p-3 rounded-xl">
                     <p className="text-white font-semibold text-sm">
@@ -1035,7 +1035,7 @@ export default function NutritionScanner() {
           >
             <Card className="card-enhanced shadow-large">
               <CardHeader className="gradient-secondary">
-                <CardTitle className="text-blue-800 flex items-center gap-2">
+                <CardTitle className="text-green-800 flex items-center gap-2">
                   <Target className="h-6 w-6" />
                   Your Daily Nutrition Targets
                 </CardTitle>
@@ -1048,23 +1048,23 @@ export default function NutritionScanner() {
               <CardContent className="pt-6">
                 {isLoadingTargets ? (
                   <div className="flex items-center justify-center py-8">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                    <Loader2 className="h-8 w-8 animate-spin text-green-600" />
                     <span className="ml-2 text-muted-foreground">Loading your targets...</span>
                   </div>
                 ) : (
                   <>
                     {/* Targets Summary */}
-                    <div className="p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200 mb-4">
+                    <div className="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200 mb-4">
                       <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-blue-100 rounded-lg">
-                            <Zap className="h-5 w-5 text-blue-600" />
+                          <div className="p-2 bg-green-100 rounded-lg">
+                            <Zap className="h-5 w-5 text-green-600" />
                           </div>
                           <div>
-                            <h3 className="font-bold text-blue-800">
+                            <h3 className="font-bold text-green-800">
                               {targetsLoaded ? "Personalized Targets" : "Default Targets"}
                             </h3>
-                            <p className="text-sm text-blue-600">
+                            <p className="text-sm text-green-600">
                               {targetsLoaded
                                 ? "Based on your account preferences"
                                 : "Sign in and set your targets for personalized analysis"}
@@ -1085,7 +1085,7 @@ export default function NutritionScanner() {
                           <div className="text-xs text-gray-600">kcal/day</div>
                         </div>
                         <div className="bg-white p-3 rounded-lg shadow-soft">
-                          <div className="text-lg font-bold text-purple-600">{userTargets.protein}g</div>
+                          <div className="text-lg font-bold text-emerald-600">{userTargets.protein}g</div>
                           <div className="text-xs text-gray-600">protein</div>
                         </div>
                         <div className="bg-white p-3 rounded-lg shadow-soft">
@@ -1093,7 +1093,7 @@ export default function NutritionScanner() {
                           <div className="text-xs text-gray-600">fiber</div>
                         </div>
                         <div className="bg-white p-3 rounded-lg shadow-soft">
-                          <div className="text-lg font-bold text-cyan-600">{userTargets.calcium}mg</div>
+                          <div className="text-lg font-bold text-teal-600">{userTargets.calcium}mg</div>
                           <div className="text-xs text-gray-600">calcium</div>
                         </div>
                         <div className="bg-white p-3 rounded-lg shadow-soft">
@@ -1101,7 +1101,7 @@ export default function NutritionScanner() {
                           <div className="text-xs text-gray-600">iron</div>
                         </div>
                         <div className="bg-white p-3 rounded-lg shadow-soft">
-                          <div className="text-lg font-bold text-indigo-600">{userTargets.iodine}mcg</div>
+                          <div className="text-lg font-bold text-emerald-600">{userTargets.iodine}mcg</div>
                           <div className="text-xs text-gray-600">iodine</div>
                         </div>
                       </div>
@@ -1134,7 +1134,7 @@ export default function NutritionScanner() {
           </motion.div>
 
           <Tabs defaultValue="search" className="space-y-6">
-            <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-blue-50 rounded-xl">
+            <TabsList className="grid w-full grid-cols-3 h-auto p-1 bg-green-50 rounded-xl">
               <TabsTrigger value="search" className="data-[state=active]:bg-white data-[state=active]:shadow-md rounded-lg py-3 flex flex-col gap-1">
                 <Search className="h-5 w-5" />
                 <span className="text-xs sm:text-sm">Search Products</span>
@@ -1157,7 +1157,7 @@ export default function NutritionScanner() {
               >
                 <Card className="card-enhanced shadow-large">
                   <CardHeader className="gradient-secondary">
-                    <CardTitle className="text-blue-800 flex items-center gap-2">
+                    <CardTitle className="text-green-800 flex items-center gap-2">
                       <Camera className="h-6 w-6" />
                       Scan Nutrition Facts
                     </CardTitle>
@@ -1165,21 +1165,21 @@ export default function NutritionScanner() {
                   </CardHeader>
                   <CardContent className="pt-6">
                     <div className="space-y-4">
-                      <div className="border-2 border-dashed border-blue-300 rounded-xl p-8 text-center bg-blue-50">
+                      <div className="border-2 border-dashed border-green-300 rounded-xl p-8 text-center bg-green-50">
                         {isScanning ? (
                           <div className="space-y-4">
                             <div className="animate-spin mx-auto">
-                              <Scan className="h-12 w-12 text-blue-600" />
+                              <Scan className="h-12 w-12 text-green-600" />
                             </div>
-                            <p className="text-blue-700 font-medium">Analyzing nutrition facts...</p>
+                            <p className="text-green-700 font-medium">Analyzing nutrition facts...</p>
                             <Progress value={75} className="w-full" />
                           </div>
                         ) : (
                           <div className="space-y-4">
-                            <Camera className="h-16 w-16 text-blue-400 mx-auto" />
+                            <Camera className="h-16 w-16 text-green-400 mx-auto" />
                             <div>
-                              <h3 className="font-semibold text-blue-800 mb-2">Scan Nutrition Label</h3>
-                              <p className="text-sm text-blue-600 mb-4">
+                              <h3 className="font-semibold text-green-800 mb-2">Scan Nutrition Label</h3>
+                              <p className="text-sm text-green-600 mb-4">
                                 Point your camera at the nutrition facts panel on the package
                               </p>
                             </div>
@@ -1191,7 +1191,7 @@ export default function NutritionScanner() {
                               <Button
                                 variant="outline"
                                 onClick={() => fileInputRef.current?.click()}
-                                className="border-blue-300 text-blue-700 hover:bg-blue-50"
+                                className="border-green-300 text-green-700 hover:bg-green-50"
                               >
                                 <Scan className="h-4 w-4 mr-2" />
                                 Upload Image
@@ -1287,7 +1287,7 @@ export default function NutritionScanner() {
                               </div>
                               <div className="flex gap-4 mt-3 text-xs">
                                 <div className="flex items-center gap-1">
-                                  <span className="w-2 h-2 rounded-full bg-purple-500"></span>
+                                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
                                   <span className="text-gray-600">Protein: {product.protein}g</span>
                                 </div>
                                 <div className="flex items-center gap-1">
@@ -1424,7 +1424,7 @@ Serving size: {nutritionData.servingSize} | Daily target: {getDailyValues().ener
               {/* Detailed Nutrient Analysis */}
               <Card className="card-enhanced shadow-large">
                 <CardHeader>
-                  <CardTitle className="text-blue-800 flex items-center gap-2">
+                  <CardTitle className="text-green-800 flex items-center gap-2">
                     <Brain className="h-6 w-6" />
                     Detailed Nutrient Analysis
                   </CardTitle>
@@ -1461,7 +1461,7 @@ Click on any nutrient to learn about its benefits, deficiency risks, and food so
               {/* Educational Section */}
               <Card className="card-enhanced shadow-large gradient-accent">
                 <CardHeader>
-<CardTitle className="text-blue-800 flex items-center gap-2">
+<CardTitle className="text-green-800 flex items-center gap-2">
                           <Zap className="h-6 w-6" />
                           Smart Recommendations Based on Your Targets
                         </CardTitle>
@@ -1519,7 +1519,7 @@ Click on any nutrient to learn about its benefits, deficiency risks, and food so
           >
             <Card className="card-enhanced shadow-large">
               <CardHeader>
-                <CardTitle className="text-blue-800 text-center">Understanding the Traffic Light System</CardTitle>
+                <CardTitle className="text-green-800 text-center">Understanding the Traffic Light System</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid md:grid-cols-3 gap-6">

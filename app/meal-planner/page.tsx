@@ -711,8 +711,8 @@ export default function MealPlanner() {
                           key={goal.id}
                           className={`p-2 sm:p-3 border-2 rounded-lg cursor-pointer transition-all ${
                             (preferences.healthGoals || []).includes(goal.id)
-                              ? "border-blue-500 bg-blue-50 dark:bg-blue-900/30"
-                              : "border-border hover:border-blue-300 dark:hover:border-blue-700"
+                              ? "border-green-500 bg-green-50 dark:bg-green-900/30"
+                              : "border-border hover:border-green-300 dark:hover:border-green-700"
                           }`}
                           onClick={() => toggleHealthGoal(goal.id)}
                         >

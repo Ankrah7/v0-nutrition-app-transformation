@@ -201,12 +201,12 @@ export default function Substitutes() {
               ))}
             </div>
 
-            <Card className="border-blue-200 bg-blue-50">
+            <Card className="border-green-200 bg-green-50">
               <CardHeader>
-                <CardTitle className="text-blue-800">Baking Tips</CardTitle>
+                <CardTitle className="text-green-800">Baking Tips</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="text-sm space-y-1 text-blue-700">
+                <ul className="text-sm space-y-1 text-green-700">
                   <li>• For binding: Use flax eggs or chia eggs</li>
                   <li>• For moisture: Use applesauce or mashed banana</li>
                   <li>• For leavening: Add 1 tsp baking powder per egg replaced</li>
@@ -290,19 +290,19 @@ export default function Substitutes() {
               ))}
             </div>
 
-            <Card className="border-purple-200 bg-purple-50">
+            <Card className="border-emerald-200 bg-emerald-50">
               <CardHeader>
-                <CardTitle className="text-purple-800">Healthy Fat Sources</CardTitle>
+                <CardTitle className="text-emerald-800">Healthy Fat Sources</CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <h4 className="font-semibold text-purple-800 mb-2">Nuts & Seeds (limit portions)</h4>
-                    <p className="text-sm text-purple-700">Almonds, walnuts, chia seeds, hemp seeds, ground flaxseed</p>
+                    <h4 className="font-semibold text-emerald-800 mb-2">Nuts & Seeds (limit portions)</h4>
+                    <p className="text-sm text-emerald-700">Almonds, walnuts, chia seeds, hemp seeds, ground flaxseed</p>
                   </div>
                   <div>
-                    <h4 className="font-semibold text-purple-800 mb-2">Whole Food Fats</h4>
-                    <p className="text-sm text-purple-700">Avocados, olives, coconut (small amounts)</p>
+                    <h4 className="font-semibold text-emerald-800 mb-2">Whole Food Fats</h4>
+                    <p className="text-sm text-emerald-700">Avocados, olives, coconut (small amounts)</p>
                   </div>
                 </div>
               </CardContent>

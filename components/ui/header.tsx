@@ -134,10 +134,11 @@ export function Header() {
               type="button"
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search recipes and pages"
-              className="flex items-center gap-2 rounded-lg p-2 text-foreground/70 transition-colors hover:bg-secondary hover:text-foreground"
+              className="flex h-10 w-48 items-center gap-2 rounded-full border border-border bg-muted/60 px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-muted xl:w-60"
             >
-              <Search className="h-5 w-5" />
-              <kbd className="hidden rounded border border-border bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground xl:inline">
+              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="flex-1 truncate text-left">Search meals…</span>
+              <kbd className="hidden rounded border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium xl:inline">
                 Ctrl K
               </kbd>
             </button>

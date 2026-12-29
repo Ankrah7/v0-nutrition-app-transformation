@@ -483,14 +483,14 @@ export default function EcommerceAdminPage() {
           <div className="space-y-6">
             {/* Stats Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
+              <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-blue-600">Total Orders</p>
-                      <p className="text-3xl font-bold text-blue-700">{stats.totalOrders}</p>
+                      <p className="text-sm text-green-600">Total Orders</p>
+                      <p className="text-3xl font-bold text-green-700">{stats.totalOrders}</p>
                     </div>
-                    <ShoppingCart className="h-10 w-10 text-blue-500" />
+                    <ShoppingCart className="h-10 w-10 text-green-500" />
                   </div>
                 </CardContent>
               </Card>
@@ -516,28 +516,28 @@ export default function EcommerceAdminPage() {
                   </div>
                 </CardContent>
               </Card>
-              <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
+              <Card className="bg-gradient-to-br from-emerald-50 to-emerald-100 border-emerald-200">
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-purple-600">This Month</p>
-                      <p className="text-3xl font-bold text-purple-700">GHS {stats.monthRevenue.toFixed(0)}</p>
+                      <p className="text-sm text-emerald-600">This Month</p>
+                      <p className="text-3xl font-bold text-emerald-700">GHS {stats.monthRevenue.toFixed(0)}</p>
                     </div>
-                    <TrendingUp className="h-10 w-10 text-purple-500" />
+                    <TrendingUp className="h-10 w-10 text-emerald-500" />
                   </div>
                 </CardContent>
               </Card>
             </div>
 
             <div className="grid md:grid-cols-2 gap-4">
-              <Card className="bg-gradient-to-br from-cyan-50 to-cyan-100 border-cyan-200">
+              <Card className="bg-gradient-to-br from-teal-50 to-teal-100 border-teal-200">
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-cyan-600">Total Customers</p>
-                      <p className="text-3xl font-bold text-cyan-700">{stats.totalCustomers}</p>
+                      <p className="text-sm text-teal-600">Total Customers</p>
+                      <p className="text-3xl font-bold text-teal-700">{stats.totalCustomers}</p>
                     </div>
-                    <Users className="h-10 w-10 text-cyan-500" />
+                    <Users className="h-10 w-10 text-teal-500" />
                   </div>
                 </CardContent>
               </Card>
