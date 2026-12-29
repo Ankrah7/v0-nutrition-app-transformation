@@ -116,7 +116,7 @@ export function CompanionHero({
             </Button>
             <Button variant="outline" onClick={onOpenChat} className="rounded-full bg-background">
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Ask the assistant
+              Ask the chatbot
             </Button>
           </>
         ) : (

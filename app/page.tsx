@@ -256,7 +256,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-background">
       <AppInstallBanner />
 
-      <div className="container mx-auto px-4 pb-28 pt-4 md:pb-10">
+      <div className="container mx-auto px-4 pb-28 pt-4 sm:px-6 md:pb-10 lg:px-8">
         <CompanionHero
           isSignedIn={Boolean(user)}
           displayName={displayName}
@@ -270,11 +270,7 @@ export default function HomePage() {
 
         {user && (
           <section aria-labelledby="today-heading" className="mb-6">
-            <SectionHeading
-              id="today-heading"
-              title="Today's log"
-              subtitle="One tap to keep your streak going."
-            />
+            <SectionHeading id="today-heading" title="Today's log" />
             <QuickRelog metrics={dailyMetrics} onAdjustWater={updateHydration} />
           </section>
         )}
@@ -305,9 +301,16 @@ export default function HomePage() {
           />
 
           {filteredMeals.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            <div
+              role="group"
+              aria-label="Recipes"
+              tabIndex={0}
+              className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:-mx-6 sm:gap-4 sm:px-6 lg:-mx-8 lg:px-8"
+            >
               {filteredMeals.slice(0, 12).map((meal, index) => (
-                <MealCard key={meal.id} meal={meal} priority={index < 2 && !hasQuery && !hasFilters} />
+                <div key={meal.id} className="w-56 shrink-0 snap-start sm:w-60">
+                  <MealCard meal={meal} priority={index < 2 && !hasQuery && !hasFilters} />
+                </div>
               ))}
             </div>
           ) : (
@@ -333,9 +336,16 @@ export default function HomePage() {
           />
 
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
-              {filteredProducts.slice(0, 8).map((product) => (
-                <ScannedItemCard key={product.id} product={product} onSelect={openProduct} />
+            <div
+              role="group"
+              aria-label="Packaged foods"
+              tabIndex={0}
+              className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 scrollbar-hide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:-mx-6 sm:gap-4 sm:px-6 lg:-mx-8 lg:px-8"
+            >
+              {filteredProducts.map((product) => (
+                <div key={product.id} className="w-64 shrink-0 snap-start sm:w-72">
+                  <ScannedItemCard product={product} onSelect={openProduct} />
+                </div>
               ))}
             </div>
           ) : (
@@ -558,9 +568,6 @@ export default function HomePage() {
         scannerEnabled={appSettings.nutrition_scanner_enabled}
         selectedProduct={scannerProduct}
         isSignedIn={Boolean(user)}
-        displayName={displayName}
-        metrics={dailyMetrics}
-        onLogWater={() => updateHydration(true)}
       />
     </div>
   )
@@ -577,11 +584,10 @@ function HomePageSkeleton() {
           <Skeleton className="h-9 w-24 shrink-0 rounded-full" />
           <Skeleton className="h-9 w-24 shrink-0 rounded-full" />
         </div>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          <Skeleton className="aspect-[4/3] rounded-2xl" />
-          <Skeleton className="aspect-[4/3] rounded-2xl" />
-          <Skeleton className="aspect-[4/3] rounded-2xl" />
-          <Skeleton className="aspect-[4/3] rounded-2xl" />
+        <div className="flex gap-3 overflow-hidden sm:gap-4">
+          <Skeleton className="aspect-[4/3] w-56 shrink-0 rounded-2xl sm:w-60" />
+          <Skeleton className="aspect-[4/3] w-56 shrink-0 rounded-2xl sm:w-60" />
+          <Skeleton className="aspect-[4/3] w-56 shrink-0 rounded-2xl sm:w-60" />
         </div>
       </div>
     </div>

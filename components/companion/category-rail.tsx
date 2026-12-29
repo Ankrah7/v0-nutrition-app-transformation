@@ -34,7 +34,6 @@ export function CategoryRail({
     >
       <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
         <div role="group" aria-label="Filter by meal type" className="flex shrink-0 items-center gap-2">
-          <span className="sr-only">Meal type</span>
           {mealOptions.map((option) => {
             const active = meal === option.value
             return (
@@ -59,7 +58,6 @@ export function CategoryRail({
         <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-border" />
 
         <div role="group" aria-label="Filter by dietary tag" className="flex shrink-0 items-center gap-2">
-          <span className="sr-only">Dietary tag</span>
           {dietOptions.map((option) => {
             const active = diet === option.value
             return (
