@@ -14,7 +14,7 @@ interface CategoryRailProps {
 }
 
 const basePill =
-  "shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+  "shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 
 export function CategoryRail({
   mealOptions,
@@ -45,8 +45,8 @@ export function CategoryRail({
                 className={cn(
                   basePill,
                   active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card text-foreground hover:border-foreground/30",
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border bg-card text-foreground hover:border-foreground/30 hover:bg-muted",
                 )}
               >
                 {option.label}
@@ -69,8 +69,8 @@ export function CategoryRail({
                 className={cn(
                   basePill,
                   active
-                    ? "border-highlight bg-highlight text-highlight-foreground"
-                    : "border-border bg-card text-foreground hover:border-highlight/60",
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-card text-foreground hover:border-primary/60 hover:bg-secondary/50",
                 )}
               >
                 {option.label}

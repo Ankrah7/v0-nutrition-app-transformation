@@ -17,7 +17,7 @@ export function ScannedItemCard({ product, onSelect }: ScannedItemCardProps) {
     <button
       type="button"
       onClick={() => onSelect(product)}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-card text-left shadow-sm transition-shadow hover:shadow-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <span className="flex w-full items-end justify-between gap-2 bg-secondary px-4 pb-3 pt-6">
         <span className="min-w-0">

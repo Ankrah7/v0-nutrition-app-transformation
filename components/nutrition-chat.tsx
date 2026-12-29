@@ -82,13 +82,13 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
     <section
       aria-label="Nutrition chatbot"
       className={cn(
-        "flex min-h-0 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-sm",
+        "flex min-h-0 flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-soft",
         className ?? (showHeader ? "h-[32rem] sm:h-[36rem]" : "h-full"),
       )}
     >
       {showHeader && (
         <header className="flex items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <Bot className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0">
@@ -107,7 +107,7 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
       >
         {messages.length === 0 ? (
           <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-secondary text-primary">
+            <span className="flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Leaf className="h-5 w-5" aria-hidden="true" />
             </span>
             <div className="max-w-sm space-y-1">
@@ -123,7 +123,7 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
                     type="button"
                     onClick={() => submitMessage(prompt)}
                     disabled={isLoading}
-                    className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="w-full rounded-2xl border border-border bg-card px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:border-primary/50 hover:bg-secondary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     {prompt}
                   </button>
@@ -141,7 +141,7 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
                 {!isUser && (
                   <span
                     aria-hidden="true"
-                    className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"
+                    className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
                   >
                     <Bot className="h-3.5 w-3.5" />
                   </span>
@@ -151,7 +151,7 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
                     "max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed",
                     isUser
                       ? "rounded-br-md bg-primary text-primary-foreground"
-                      : "rounded-bl-md border border-border bg-muted text-foreground",
+                      : "rounded-bl-md border border-border bg-secondary/50 text-foreground",
                   )}
                 >
                   <MessageText text={text} />
@@ -165,7 +165,7 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
           <div className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
             >
               <Bot className="h-3.5 w-3.5" />
             </span>
@@ -201,7 +201,7 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
       </div>
 
       <form onSubmit={handleSubmit} className="border-t border-border bg-card px-3 py-3 sm:px-4">
-        <div className="flex items-center gap-2 rounded-2xl border border-border bg-background p-1.5 pl-4 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <div className="flex items-center gap-2 rounded-full border border-border bg-background p-1.5 pl-4 transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
           <label htmlFor="nutrition-chat-input" className="sr-only">
             Ask the nutrition chatbot
           </label>
@@ -233,7 +233,7 @@ export function NutritionChat({ className, showHeader = true }: NutritionChatPro
               Stop
             </Button>
           ) : (
-            <Button type="submit" size="sm" disabled={!input.trim()} className="h-10 shrink-0 rounded-xl px-4">
+            <Button type="submit" size="sm" disabled={!input.trim()} className="h-10 shrink-0 rounded-full px-4 hover:bg-brand-hover">
               <Send className="h-4 w-4" aria-hidden="true" />
               Send
             </Button>

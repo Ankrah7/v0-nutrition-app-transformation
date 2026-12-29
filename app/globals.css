@@ -4,32 +4,31 @@
 
 @layer base {
   :root {
-    /* VitaVege brand palette: white canvas, black text, green accents and highlights */
     --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
+    --foreground: 0 0% 4%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
+    --card-foreground: 0 0% 4%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 0%;
-    --primary: 151 78% 28%; /* #118D51 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 151 70% 95%;
-    --secondary-foreground: 151 75% 22%;
+    --popover-foreground: 0 0% 4%;
+    --primary: 151 100% 37.5%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 151 50% 94%;
+    --secondary-foreground: 0 0% 7%;
     --muted: 210 16% 96%;
     --muted-foreground: 215 12% 38%;
-    --accent: 210 16% 96%;
+    --accent: 203 65% 54%;
     --accent-foreground: 0 0% 0%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
     --border: 210 14% 90%;
     --input: 210 14% 88%;
-    --ring: 151 78% 28%;
-    --radius: 1rem;
+    --ring: 151 100% 37.5%;
+    --radius: 1.25rem;
 
-    /* Brand accents */
-    --brand: 151 78% 28%; /* #118D51 */
-    --brand-foreground: 0 0% 100%;
-    --highlight: 151 100% 37.5%; /* #00BF63 */
+    --brand: 151 100% 37.5%;
+    --brand-foreground: 0 0% 0%;
+    --brand-hover: 151 100% 33%;
+    --highlight: 151 100% 37.5%;
     --highlight-foreground: 0 0% 0%;
 
     /* Enhanced color palette */
@@ -45,9 +44,9 @@
     --green-900: 20 83 45;
 
     /* Gradient variables */
-    --gradient-primary: linear-gradient(135deg, #118d51 0%, #00bf63 100%);
-    --gradient-secondary: linear-gradient(135deg, #e6f9ef 0%, #d5f4e4 100%);
-    --gradient-accent: linear-gradient(135deg, #f2fcf7 0%, #e8f8f0 100%);
+    --gradient-primary: hsl(var(--brand));
+    --gradient-secondary: hsl(var(--secondary));
+    --gradient-accent: hsl(var(--secondary));
 
     /* Shadow variables */
     --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -222,10 +221,7 @@
   }
 
   .gradient-text {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: hsl(var(--brand));
   }
 
   /* Enhanced shadows */
@@ -339,16 +335,15 @@
   }
 
   .btn-primary {
-    @apply bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white shadow-green hover:shadow-large transform hover:-translate-y-1;
+    @apply bg-primary text-primary-foreground shadow-green transition-colors hover:bg-brand-hover;
   }
 
   .btn-secondary {
-    @apply bg-white border-2 border-green-600 text-green-700 hover:bg-green-50 hover:border-green-700 shadow-soft hover:shadow-medium transform hover:-translate-y-1;
+    @apply border border-border bg-card text-foreground shadow-soft transition-colors hover:bg-secondary;
   }
 
-  /* Enhanced card utilities */
   .card-enhanced {
-    @apply bg-white rounded-2xl shadow-soft hover:shadow-large transition-all duration-500 border border-green-100 overflow-hidden;
+    @apply overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition-shadow duration-300 hover:shadow-medium;
   }
 
   .card-hover-lift {

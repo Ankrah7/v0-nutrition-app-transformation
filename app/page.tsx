@@ -256,18 +256,18 @@ export default function HomePage() {
     <div className="min-h-screen bg-background">
       <AppInstallBanner />
 
-      <div className="container mx-auto px-4 pb-28 pt-4 sm:px-6 md:pb-10 lg:px-8">
-        <CompanionHero
-          isSignedIn={Boolean(user)}
-          displayName={displayName}
-          targets={targets}
-          query={query}
-          onQueryChange={setQuery}
-          onSubmitSearch={() => mealsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          resultCount={resultCount}
-          onOpenChat={() => setDockPanel("chat")}
-        />
+      <CompanionHero
+        isSignedIn={Boolean(user)}
+        displayName={displayName}
+        targets={targets}
+        query={query}
+        onQueryChange={setQuery}
+        onSubmitSearch={() => mealsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        resultCount={resultCount}
+        onOpenChat={() => setDockPanel("chat")}
+      />
 
+      <div className="container mx-auto px-4 pb-28 pt-8 sm:px-6 md:pb-10 lg:px-8">
         {user && (
           <section aria-labelledby="today-heading" className="mb-6">
             <SectionHeading id="today-heading" title="Today's log" />
